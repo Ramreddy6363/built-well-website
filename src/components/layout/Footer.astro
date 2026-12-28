@@ -1,0 +1,63 @@
+---
+import Logo from '@/components/ui/Logo.astro';
+import { nav, site } from '@/data/site';
+const link = 'inline-flex min-h-9 items-center transition-colors hover:text-black';
+---
+
+<footer class="wrap pt-14 pb-10 md:pt-20 lg:pt-14 lg:pb-8">
+  <div class="grid gap-9 md:grid-cols-[1.3fr_1.1fr_1fr] lg:grid-cols-[1.05fr_1fr_1fr_1fr] lg:gap-0">
+    <a
+      href="/"
+      aria-label={`${site.name}, home`}
+      class="justify-self-start md:col-span-full lg:col-span-1"
+    >
+      <Logo class="w-21 md:w-24 lg:w-[6rem]" />
+    </a>
+    <address class="not-italic">
+      <h2 class="pb-1 font-medium">Office</h2>
+      <p class="leading-9 text-grey">
+        {site.address.line1}
+        <br />
+        {site.address.line2}
+        <br />
+        {site.address.line3}
+      </p>
+    </address>
+    <div>
+      <h2 class="pb-1 font-medium">Call or write</h2>
+      <ul class="text-grey">
+        <li>
+          <a class={link} href={site.phone.href}>
+            {site.phone.label}
+          </a>
+        </li>
+        <li>
+          <a class={link} href={site.phoneAlt.href}>
+            {site.phoneAlt.label}
+          </a>
+        </li>
+        <li>
+          <a class={link} href={`mailto:${site.email}`}>
+            {site.email}
+          </a>
+        </li>
+      </ul>
+    </div>
+    <nav aria-label="Footer">
+      <h2 class="pb-1 font-medium">Look around</h2>
+      <ul class="text-grey">
+        {nav.map((n) => (
+          <li>
+            <a class={link} href={n.href} data-astro-prefetch>
+              {n.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+  <div class="type-small flex flex-wrap justify-between gap-x-8 gap-y-1 pt-9 text-grey md:pt-14 lg:pt-12">
+    <p>{site.legalName}, since 2021</p>
+    <p>Reg. {site.registration}</p>
+  </div>
+</footer>

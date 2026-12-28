@@ -1,0 +1,119 @@
+---
+/** A working reference: every token and shared component, live at the current screen size. */
+import Base from '@/layouts/Base.astro';
+import BuildScene from '@/components/scenes/BuildScene.astro';
+import Button from '@/components/ui/Button.astro';
+import Cta from '@/components/ui/Cta.astro';
+import Field from '@/components/ui/Field.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Ink from '@/components/ui/Ink.astro';
+import TextLink from '@/components/ui/TextLink.astro';
+import { scenes } from '@/data/scenes';
+import tokens from '@/styles/tokens.css?raw';
+
+const [base = '', tablet = '', desktop = ''] = tokens.split('@media');
+const read = (css: string) =>
+  Object.fromEntries([...css.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!]));
+const sets = [read(base), read(tablet), read(desktop)];
+const sized = Object.keys(sets[1]!);
+const colours = Object.entries(sets[0]!).filter(([, v]) => v.startsWith('#'));
+const type = [
+  'type-hero',
+  'type-title',
+  'type-quote',
+  'type-heading',
+  'type-lead',
+  'type-body',
+  'type-small',
+];
+---
+
+<Base
+  noindex
+  title="Design system | Built Well Construction"
+  description="Tokens and components of this site."
+>
+  <div class="wrap stack pt-[calc(var(--header-h)+2rem)] pb-(--section-y)">
+    <Heading as="h1" size="type-hero" lines={['Design system']} />
+
+    <section>
+      <h2 class="type-heading mb-4">Colour</h2>
+      <ul class="grid grid-cols-2 gap-4 md:grid-cols-4">
+        {colours.map(([name, value]) => (
+          <li>
+            <div class="h-24 border border-rule" style={`background:${value}`}></div>
+            <p class="mt-2 font-medium">{name}</p>
+            <p class="type-small text-grey">{value}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="type-heading mb-4">Type</h2>
+      <ul>
+        {type.map((t) => (
+          <li class="overflow-clip border-t border-rule py-4">
+            <p class="type-small text-grey">{t}</p>
+            <p class={`${t} whitespace-nowrap`}>Built well</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="type-heading mb-4">Tokens per screen</h2>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Tokens per screen">
+        <table class="type-small w-full min-w-[46rem] text-left">
+          <thead>
+            <tr>
+              {['Token', 'Phone, to 767', 'Tablet, 768 to 1119', 'Desktop, from 1120'].map((h) => (
+                <th class="py-2 pr-4 font-medium">{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {sized.map((t) => (
+              <tr class="border-t border-rule">
+                <td class="py-2 pr-4">{t}</td>
+                {sets.map((s) => (
+                  <td class="py-2 pr-4 text-grey">{s[t]}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid justify-items-start gap-6">
+      <h2 class="type-heading">Components</h2>
+      <div class="flex flex-wrap items-center gap-4">
+        <Button href="/visit/">Button</Button>
+        <Button href="/visit/" size="lg">
+          Button, large
+        </Button>
+        <span class="bg-mauve p-4">
+          <Button href="/visit/" tone="light">
+            Button, light
+          </Button>
+        </span>
+      </div>
+      <TextLink href="/homes/">Text link</TextLink>
+      <Cta />
+      <Field
+        class="w-full max-w-[30rem]"
+        name="sample"
+        label="Field"
+        placeholder="Placeholder"
+        error="What went wrong, and what to do."
+      />
+      <Ink
+        class="type-quote max-w-[20em]"
+        text="Ink: a quote whose words darken as it scrolls through the screen."
+      />
+    </section>
+  </div>
+  <BuildScene scene={scenes.coast} tiles />
+  <p class="wrap py-6 text-grey">BuildScene: a drawing, a photograph and a stair between them.</p>
+</Base>

@@ -1,0 +1,12 @@
+---
+import Cta from '@/components/ui/Cta.astro';
+import Heading from '@/components/ui/Heading.astro';
+interface Props {
+  lines: string[];
+}
+---
+
+<section class="wrap section-y">
+  <Heading lines={Astro.props.lines} />
+  <Cta class="mt-6 md:mt-8" />
+</section>

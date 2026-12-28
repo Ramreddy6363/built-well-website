@@ -1,0 +1,113 @@
+---
+import BuildScene from '@/components/scenes/BuildScene.astro';
+import Heading from '@/components/ui/Heading.astro';
+import { scenes } from '@/data/scenes';
+
+const stages = [
+  ['Visit', 'We walk the plot and note the breeze, the rain and the trees worth keeping.'],
+  ['Plan', 'Your architect or ours. Deep eaves for the sun, windows placed for the breeze.'],
+  ['Permit', 'We prepare the drawings and take them through the boards.'],
+  ['Build', 'Every trade, managed by us. The floor goes up above the long rains.'],
+  ['Hand over', 'We check each room with you, then hand over the keys.'],
+];
+---
+
+<section id="how" class="pt-(--section-y) lg:pt-0">
+  <div class="track" data-porch>
+    <div class="pin">
+      <div class="words wrap mb-8 flex flex-col gap-4">
+        <Heading lines={['Watch it go from', 'plot to porch.']} />
+        <p class="max-w-[21rem] md:max-w-[28rem] lg:max-w-[calc(24*var(--u))]" data-reveal="fade">
+          Homes for Dar es Salaam: hard sun, sea air and two rainy seasons.
+        </p>
+      </div>
+      <div class="picture">
+        <BuildScene scene={scenes.coast} mode="manual" />
+      </div>
+      <ol class="stages wrap mt-6 lg:mt-3 lg:grid lg:grid-cols-5 lg:gap-9">
+        {stages.map(([name, text]) => (
+          <li class="stage-item relative py-5 md:grid md:grid-cols-[15rem_1fr] lg:block lg:pt-4 lg:pb-0">
+            <i class="bar" aria-hidden="true"></i>
+            <h3 class="type-heading">{name}</h3>
+            <p class="type-small mt-1 text-grey">{text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stage-item h3 {
+    transition: color 0.5s;
+  }
+  .stage-item::before,
+  .bar {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--rule);
+  }
+  .bar {
+    height: 2px;
+    background: var(--rust);
+    transform: scaleX(0);
+    transform-origin: 0 0;
+  }
+  :global(.motion) .stage-item:not(.on) h3 {
+    color: var(--grey);
+  }
+
+  /* Phone and tablet: the picture stays while the stages pass under it */
+  @media (max-width: 69.99rem) {
+    :global(.motion) .picture {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--white);
+    }
+    :global(.motion) .stage-item {
+      padding-block: 2rem;
+    }
+    .track {
+      padding-bottom: 1rem;
+    }
+  }
+  /* Desktop: words, house and all five stages in one window, which holds still while it is built */
+  @media (min-width: 70rem) {
+    .pin {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      height: var(--screen);
+      padding-bottom: calc(2 * var(--u));
+      overflow: clip;
+    }
+    :global(.motion) .track {
+      height: calc(var(--screen) + 240vh);
+    }
+    :global(.motion) .pin {
+      position: sticky;
+      top: var(--bar);
+    }
+    .words {
+      position: absolute;
+      top: var(--section-y);
+      left: 0;
+      margin: 0;
+    }
+    .picture {
+      z-index: 1;
+      width: min((var(--screen) - 11rem) * 1.8, 100vw - 37 * var(--u) - var(--page-x));
+      margin-left: auto;
+      transform-origin: 100% 100%;
+    }
+    .stages {
+      position: relative;
+      z-index: 2;
+      background: var(--white);
+    }
+  }
+</style>

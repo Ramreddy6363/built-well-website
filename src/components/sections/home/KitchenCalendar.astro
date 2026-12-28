@@ -1,0 +1,132 @@
+---
+import built from '@/assets/scenes/kitchen-built.jpg';
+import lines from '@/assets/scenes/kitchen-lines.png';
+import Heading from '@/components/ui/Heading.astro';
+import Img from '@/components/ui/Img.astro';
+
+const days = Array.from({ length: 28 }, (_, i) => i + 1);
+/** As drawn: the last two weeks are built */
+const isBuilt = (d: number) => d >= 17 || d === 13 || d === 14;
+const sizes = '(min-width: 70rem) 92vw, (min-width: 48rem) 100vw, 150vw';
+---
+
+<section class="kitchen wrap section-y">
+  <div class="mb-8 flex flex-col gap-4 lg:order-2 lg:mb-0">
+    <Heading lines={['One kitchen,', 'four weeks.']} />
+    <p class="max-w-[37rem] lg:max-w-[calc(24*var(--u))]" data-reveal="fade">
+      A homeowner in Dar es Salaam gave us four weeks, counted from demolition. “We could not have
+      envisioned a better process and outcome.”
+    </p>
+  </div>
+  <div
+    class="calendar"
+    data-calendar
+    role="img"
+    aria-label="Four weeks as a calendar. The first days show a drawing of a kitchen, the last days show the finished room."
+  >
+    <Img src={lines} alt="" {sizes} class="layer" quality={50} />
+    <div class="layer done">
+      <Img src={built} alt="" {sizes} class="layer" />
+    </div>
+    <div class="days" aria-hidden="true">
+      {days.map((d) => (
+        <span class:list={['day', { past: isBuilt(d) }]}>
+          <b>{d}</b>
+        </span>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .calendar {
+    --g: 3px;
+    position: relative;
+    aspect-ratio: 350 / 273;
+    background: var(--card);
+    overflow: clip;
+  }
+  @media (min-width: 48rem) {
+    .calendar {
+      --g: 4px;
+      aspect-ratio: 754 / 396;
+    }
+  }
+  @media (min-width: 70rem) {
+    .calendar {
+      --g: 6px;
+      aspect-ratio: 2;
+    }
+  }
+  .calendar :global(.layer),
+  .layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .done {
+    clip-path: polygon(
+      0 100%,
+      0 75%,
+      28.571% 75%,
+      28.571% 50%,
+      71.428% 50%,
+      71.428% 25%,
+      100% 25%,
+      100% 100%
+    );
+  }
+  .days {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template: repeat(4, 1fr) / repeat(7, 1fr);
+  }
+  /* white rules between days, none around the outside */
+  .day {
+    border: solid var(--white);
+    border-width: 0 var(--g) var(--g) 0;
+  }
+  .day:nth-child(7n) {
+    border-right: 0;
+  }
+  .day:nth-child(n + 22) {
+    border-bottom: 0;
+  }
+  b {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.6rem;
+    height: 1.45rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 48rem) {
+    b {
+      min-width: 2.1rem;
+      height: 1.9rem;
+      font-size: 0.9375rem;
+    }
+  }
+  .past b {
+    background: var(--white);
+  }
+  @media (min-width: 70rem) {
+    .kitchen {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: calc(3 * var(--u));
+      min-height: var(--screen);
+    }
+    .calendar {
+      width: min(
+        (var(--screen) - 2 * var(--section-y)) * 2,
+        100vw - 2 * var(--page-x) - 31 * var(--u)
+      );
+    }
+  }
+</style>

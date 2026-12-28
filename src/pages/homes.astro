@@ -1,0 +1,24 @@
+---
+import Base from '@/layouts/Base.astro';
+import Closing from '@/components/sections/Closing.astro';
+import Hero from '@/components/sections/Hero.astro';
+import DemolitionDay from '@/components/sections/homes/DemolitionDay.astro';
+import Sizes from '@/components/sections/homes/Sizes.astro';
+import TwoJobs from '@/components/sections/homes/TwoJobs.astro';
+import { scenes } from '@/data/scenes';
+---
+
+<Base
+  title="Homes and renovations | Built Well Construction"
+  description="Kitchens, bathrooms, whole-house renovations, extensions and new homes in Dar es Salaam."
+>
+  <Hero
+    scene={scenes.room}
+    lines={['Start with', 'one room.']}
+    intro="Or hand us the whole house. We remodel room by room, renovate right through, and build new homes from the ground up."
+  />
+  <Sizes />
+  <TwoJobs />
+  <DemolitionDay />
+  <Closing lines={['Which room is first?']} />
+</Base>

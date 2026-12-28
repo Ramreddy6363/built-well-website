@@ -1,0 +1,25 @@
+---
+/**
+ * A stage drawn at one size, of which each screen class shows its own region.
+ * Everything inside is placed in the stage's own coordinates, so a drawing, a photograph
+ * and a label stay registered at every width.
+ */
+import type { Regions } from '@/data/scenes';
+
+interface Props {
+  size: readonly [number, number];
+  regions: Regions;
+  class?: string;
+  [data: `data-${string}`]: string | boolean | undefined;
+}
+const { size, regions, class: className, ...data } = Astro.props;
+const vars = (Object.entries(regions) as [string, readonly number[]][])
+  .map(([k, box]) => ['x', 'y', 'w', 'h'].map((p, i) => `--${k[0]}${p}:${box[i]}`).join(';'))
+  .join(';');
+---
+
+<div class:list={['region', className]} style={`--sw:${size[0]};--sh:${size[1]};${vars}`} {...data}>
+  <div class="stage">
+    <slot />
+  </div>
+</div>

@@ -1,0 +1,20 @@
+---
+interface Props {
+  lines: string[];
+  as?: 'h1' | 'h2';
+  size?: 'type-hero' | 'type-title';
+  class?: string;
+  id?: string;
+}
+const { lines, as: Tag = 'h2', size = 'type-title', class: className, id } = Astro.props;
+---
+
+<Tag {id} class:list={[size, className]} data-reveal="lines">
+  {lines.map((line, i) => (
+    <Fragment>
+      <span class="line" style={`--i:${i}`}>
+        <span set:text={line} />
+      </span>{' '}
+    </Fragment>
+  ))}
+</Tag>

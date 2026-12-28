@@ -1,0 +1,243 @@
+---
+import Button from '@/components/ui/Button.astro';
+import Logo from '@/components/ui/Logo.astro';
+import { nav, site } from '@/data/site';
+
+interface Props {
+  /** the button sits on a photograph at the top of the page */
+  overPhoto?: boolean;
+  /** the visit pages show the phone number instead of the button */
+  action?: 'visit' | 'phone';
+}
+const { overPhoto = false, action = 'visit' } = Astro.props;
+const path = Astro.url.pathname;
+const inSection = nav.some((n) => path.startsWith(n.href));
+---
+
+<header
+  id="header"
+  class="wrap fixed inset-x-0 top-0 z-50 flex h-(--header-h) items-center gap-8"
+  data-over-photo={overPhoto ? '' : undefined}
+>
+  <a href="/" aria-label={`${site.name}, home`} class="-m-1 p-1">
+    <Logo class="logo w-12 md:w-14" />
+  </a>
+  <nav aria-label="Main" class="hidden md:block">
+    <ul class="flex gap-7 text-base font-medium lg:gap-[calc(2*var(--u))] lg:text-[length:var(--text-small)]">
+      {nav.map((item) => {
+        const current = path.startsWith(item.href);
+        return (
+          <li>
+            <a
+              href={item.href}
+              data-astro-prefetch
+              aria-current={current ? 'page' : undefined}
+              class:list={[
+                'nav-link inline-flex min-h-11 items-center',
+                inSection && !current ? 'text-grey' : '',
+              ]}
+            >
+              {item.label}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </nav>
+  <div class="ml-auto flex items-center gap-3">
+    {action === 'visit' ? (
+      <Button href="/visit/" class="header-cta">
+        Ask for a visit
+      </Button>
+    ) : (
+      <a href={site.phone.href} class="inline-flex min-h-11 items-center font-medium text-base">
+        {site.phone.label}
+      </a>
+    )}
+    <button
+      id="menu-open"
+      type="button"
+      class="-mr-2.5 grid size-11 place-items-center md:hidden"
+      aria-haspopup="dialog"
+      aria-controls="menu"
+      aria-label="Open menu"
+    >
+      <svg
+        viewBox="0 0 20 16"
+        class="w-5"
+        stroke="currentColor"
+        stroke-width="1.75"
+        aria-hidden="true"
+      >
+        <path d="M0 2h20M0 8h20M0 14h20" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<dialog
+  id="menu"
+  aria-label="Menu"
+  class="m-0 h-dvh max-h-none w-full max-w-none bg-white text-black"
+>
+  <div class="flex h-full flex-col overflow-y-auto">
+    <div class="wrap flex h-(--header-h) flex-none items-center justify-between">
+      <a href="/" aria-label={`${site.name}, home`}>
+        <Logo class="w-12" />
+      </a>
+      <form method="dialog">
+        <button class="-mr-2.5 grid size-11 place-items-center" aria-label="Close menu">
+          <svg
+            viewBox="0 0 16 16"
+            class="w-4"
+            stroke="currentColor"
+            stroke-width="1.75"
+            aria-hidden="true"
+          >
+            <path d="m1 1 14 14M15 1 1 15" />
+          </svg>
+        </button>
+      </form>
+    </div>
+    <nav aria-label="Menu" class="wrap pt-6">
+      <ul>
+        {nav.map((item, i) => (
+          <li class="menu-item border-b border-rule" style={`--i:${i}`}>
+            <a
+              href={item.href}
+              aria-current={path.startsWith(item.href) ? 'page' : undefined}
+              class="type-title block py-4"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="wrap mt-auto flex flex-col gap-4 bg-mauve pt-7 pb-8">
+      <div>
+        <p>
+          Something stopped?
+          <br />
+          We answer 24 hours a day.
+        </p>
+        <a
+          href={site.phone.href}
+          class="mt-2 inline-flex min-h-11 items-center text-[1.75rem] font-medium tracking-[-0.03em]"
+        >
+          {site.phone.label}
+        </a>
+      </div>
+      <Button href="/visit/" size="lg" class="w-full">
+        Ask for a visit
+      </Button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  #header {
+    transition:
+      transform 0.5s var(--ease-out),
+      background-color 0.3s;
+  }
+  #header.stuck {
+    background: var(--white);
+  }
+  #header.away:not(:focus-within) {
+    transform: translateY(-101%);
+  }
+  @media (min-width: 70rem) {
+    /* slim and always there */
+    #header {
+      transition:
+        height 0.35s var(--ease-out),
+        background-color 0.3s;
+    }
+    #header.stuck {
+      height: var(--bar);
+      box-shadow: 0 1px 0 var(--rule);
+    }
+    #header :global(.logo) {
+      width: 3.25rem;
+      transition: width 0.35s var(--ease-out);
+    }
+    #header.stuck :global(.logo) {
+      width: 2.75rem;
+    }
+    #header.away:not(:focus-within) {
+      transform: none;
+    }
+  }
+  .nav-link {
+    transition: color var(--dur-fast);
+  }
+  .nav-link:hover,
+  .nav-link[aria-current] {
+    color: var(--black);
+  }
+  #header[data-over-photo]:not(.stuck) .nav-link:hover {
+    color: var(--rust-deep);
+  }
+  @media (min-width: 70rem) {
+    #header[data-over-photo]:not(.stuck) :global(.header-cta) {
+      background: var(--white);
+      color: var(--black);
+    }
+    #header[data-over-photo]:not(.stuck) :global(.header-cta:hover) {
+      color: var(--white);
+    }
+  }
+
+  /* the menu climbs up the screen in four steps */
+  dialog {
+    clip-path: polygon(0 100%, 0 0, 25% 0, 25% 0, 50% 0, 50% 0, 75% 0, 75% 0, 100% 0, 100% 100%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog {
+      transition:
+        clip-path 0.65s var(--ease-in-out),
+        display 0.65s allow-discrete,
+        overlay 0.65s allow-discrete;
+    }
+    dialog:not([open]) {
+      clip-path: polygon(
+        0 100%,
+        0 160%,
+        25% 160%,
+        25% 140%,
+        50% 140%,
+        50% 120%,
+        75% 120%,
+        75% 100%,
+        100% 100%,
+        100% 100%
+      );
+    }
+    @starting-style {
+      dialog[open] {
+        clip-path: polygon(
+          0 100%,
+          0 160%,
+          25% 160%,
+          25% 140%,
+          50% 140%,
+          50% 120%,
+          75% 120%,
+          75% 100%,
+          100% 100%,
+          100% 100%
+        );
+      }
+    }
+    dialog[open] .menu-item {
+      animation: item 0.7s calc(0.25s + var(--i) * 70ms) var(--ease-out) both;
+    }
+    @keyframes item {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+    }
+  }
+</style>

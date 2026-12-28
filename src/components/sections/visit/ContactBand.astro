@@ -1,0 +1,30 @@
+---
+import { site } from '@/data/site';
+---
+
+<section
+  aria-label="Other ways to reach us"
+  class="wrap grid gap-8 bg-mauve py-12 md:grid-cols-3 md:gap-6 lg:py-[5.200vw]"
+>
+  <div>
+    <h2>Rather talk?</h2>
+    <p class="type-lead">
+      <a class="block py-0.5" href={site.phone.href}>
+        {site.phone.label}
+      </a>
+      <a class="block py-0.5" href={site.phoneAlt.href}>
+        {site.phoneAlt.label}
+      </a>
+    </p>
+  </div>
+  <div>
+    <h2>Something stopped working?</h2>
+    <p class="type-lead py-0.5">Call, don’t write.</p>
+    <p>Breakdowns are answered 24 hours a day.</p>
+  </div>
+  <div>
+    <h2>Come to us</h2>
+    <p class="type-lead py-0.5">{site.address.line1}</p>
+    <p>{site.address.line2}, Dar es Salaam</p>
+  </div>
+</section>

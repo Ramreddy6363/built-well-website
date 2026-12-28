@@ -1,0 +1,138 @@
+---
+import wall from '@/assets/photos/kitchen-wall.jpg';
+import Img from '@/components/ui/Img.astro';
+import TextLink from '@/components/ui/TextLink.astro';
+const sizes = '(min-width: 48rem) 100vw, 200vw';
+---
+
+<section class="bg-mauve py-(--section-y)">
+  <figure class="halves">
+    <blockquote class="contents">
+      <p class="q1 type-quote" data-reveal="fade">
+        “The demolition was quick and clean;
+      </p>
+      <p class="q2 type-quote" data-reveal="fade" style="--i:4">
+        the cabinets were installed with care and attention to detail…”
+      </p>
+    </blockquote>
+    <div class="half h1" data-half="before">
+      <Img src={wall} alt="The kitchen wall stripped back to bare block" {sizes} class="wall" />
+    </div>
+    <div class="half h2" data-half="after">
+      <Img src={wall} alt="The same wall with oak cabinets fitted" {sizes} class="wall" />
+    </div>
+    <figcaption class="cap">Homeowner, Dar es Salaam. Kitchen, 2021</figcaption>
+    <div class="more">
+      <TextLink href="/#how" class="text-rust-deep!">
+        See how a house happens
+      </TextLink>
+    </div>
+  </figure>
+</section>
+
+<style>
+  .halves {
+    display: grid;
+  }
+  .halves > :not(.half),
+  .halves blockquote > p {
+    padding-inline: var(--page-x);
+  }
+  .half {
+    position: relative;
+    overflow: clip;
+    aspect-ratio: 390 / 320;
+  }
+  .half :global(.wall) {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 200%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+  }
+  .h2 :global(.wall) {
+    left: -100%;
+  }
+  .q1 {
+    order: 1;
+    margin-bottom: 1.5rem;
+  }
+  .h1 {
+    order: 2;
+  }
+  .q2 {
+    order: 3;
+    margin-block: 1.75rem 1.5rem;
+  }
+  .h2 {
+    order: 4;
+  }
+  .cap {
+    order: 5;
+    margin-top: 2rem;
+  }
+  .more {
+    order: 6;
+  }
+  @media (min-width: 48rem) {
+    .halves {
+      grid-template-columns: 1fr 1fr;
+    }
+    .half {
+      aspect-ratio: 720 / 620;
+    }
+    .q1,
+    .q2 {
+      order: 1;
+      margin-block: 0 2.5rem;
+      font-size: clamp(1.9rem, 3.2vw, 4rem);
+    }
+    .q2,
+    .more {
+      padding-left: 0 !important;
+    }
+    .h1,
+    .h2 {
+      order: 2;
+    }
+    .cap,
+    .more {
+      order: 3;
+      margin-top: 2.5rem;
+    }
+    .more {
+      margin-top: calc(2.5rem - 0.5rem);
+    }
+  }
+  @media (min-width: 70rem) {
+    .q1,
+    .q2 {
+      margin-bottom: calc(1.6 * var(--u));
+      font-size: calc(2.9 * var(--u));
+    }
+    .half {
+      aspect-ratio: auto;
+      height: min(43vw, var(--screen) - 2 * var(--section-y) - 11.5 * var(--u) - 1rem);
+    }
+    .half :global(.wall) {
+      object-position: 50% 60%;
+    }
+    .cap {
+      margin-top: calc(1.4 * var(--u));
+    }
+    .more {
+      margin-top: calc(1.4 * var(--u) - 0.6rem);
+    }
+  }
+  /* both halves open from the seam */
+  :global(.motion) .half {
+    transition: clip-path 0.9s var(--ease-in-out);
+  }
+  :global(.motion) .h1:not(:global(.in)) {
+    clip-path: inset(0 0 0 100%);
+  }
+  :global(.motion) .h2:not(:global(.in)) {
+    clip-path: inset(0 100% 0 0);
+  }
+</style>

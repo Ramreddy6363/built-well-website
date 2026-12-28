@@ -1,0 +1,194 @@
+/*
+ * Everything that is hidden before it animates sits behind html.motion. That class is only
+ * set when scripts run and the visitor has not asked for reduced motion.
+ */
+
+/* ---------- Region: one stage, a different crop per screen ---------- */
+.region {
+  --x: var(--px);
+  --y: var(--py);
+  --w: var(--pw);
+  --h: var(--ph);
+  position: relative;
+  overflow: clip;
+  aspect-ratio: var(--w) / var(--h);
+}
+@media (min-width: 48rem) {
+  .region {
+    --x: var(--tx);
+    --y: var(--ty);
+    --w: var(--tw);
+    --h: var(--th);
+  }
+}
+@media (min-width: 70rem) {
+  .region {
+    --x: var(--dx);
+    --y: var(--dy);
+    --w: var(--dw);
+    --h: var(--dh);
+  }
+  /*
+   * fit: never taller than --fit. The stage shrinks with it and keeps to the right edge, so the
+   * photograph still bleeds and the words keep their clear side. --zoom lets the sky be cropped.
+   */
+  .region.fit {
+    --fit: var(--screen);
+    --zoom: 1.1;
+    aspect-ratio: auto;
+    height: min(100vw * var(--h) / var(--w), var(--fit));
+  }
+  .region.fit .stage {
+    inset: auto 0 0 auto;
+    width: min(100%, var(--fit) * var(--zoom) * var(--sw) / var(--sh));
+  }
+}
+.stage {
+  position: absolute;
+  left: calc(var(--x) / var(--w) * -100%);
+  top: calc(var(--y) / var(--h) * -100%);
+  width: calc(var(--sw) / var(--w) * 100%);
+  aspect-ratio: var(--sw) / var(--sh);
+}
+.stage picture {
+  display: contents;
+}
+.lines,
+.built {
+  position: absolute;
+  inset: 0;
+}
+.lines img,
+.built img {
+  position: absolute;
+  max-width: none;
+}
+
+/* ---------- Scenes ---------- */
+.motion [data-scene]:not(.ready) .built {
+  visibility: hidden;
+}
+.motion [data-scene='load'] .lines {
+  mask-image: linear-gradient(100deg, #000 40%, transparent 60%);
+  mask-size: 260% 100%;
+  animation: sketch 1.6s 0.1s var(--ease-out) both;
+}
+@keyframes sketch {
+  from {
+    mask-position: 100% 0;
+  }
+  to {
+    mask-position: 0 0;
+  }
+}
+
+/* ---------- Text ---------- */
+/* room for descenders inside the mask */
+.line {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+  padding-inline: 0.05em;
+  margin-inline: -0.09em -0.05em;
+}
+.line > span {
+  display: block;
+}
+.motion [data-reveal='lines'] .line > span {
+  transform: translateY(118%);
+  transition: transform var(--dur-slow) calc(var(--i, 0) * 90ms) var(--ease-out);
+}
+.motion [data-reveal='lines'].in .line > span {
+  transform: none;
+}
+
+.motion [data-reveal='fade'] {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity var(--dur-base) calc(var(--i, 0) * 70ms) var(--ease-out),
+    transform var(--dur-base) calc(var(--i, 0) * 70ms) var(--ease-out);
+}
+.motion [data-reveal='fade']:is(.in, :focus-within) {
+  opacity: 1;
+  transform: none;
+}
+
+/* A picture uncovered from the ground up */
+.motion [data-reveal='rise'] {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 0.85s calc(var(--i, 0) * 70ms) var(--ease-out);
+}
+.motion [data-reveal='rise'] img {
+  transform: scale(1.18);
+  transition: transform 1.2s calc(var(--i, 0) * 70ms) var(--ease-out);
+}
+.motion [data-reveal='rise'].in {
+  clip-path: inset(0);
+}
+.motion [data-reveal='rise'].in img {
+  transform: none;
+}
+
+/* A drawing or rule laid down from left to right */
+.motion [data-reveal='draw'] {
+  clip-path: inset(-10% 100% -10% 0);
+  transition: clip-path 0.9s calc(var(--i, 0) * 70ms) var(--ease-out);
+}
+.motion [data-reveal='draw'].in {
+  clip-path: inset(-10% 0 -10% 0);
+}
+
+.motion .ink > span {
+  opacity: 0.55;
+}
+
+/* Pencil strokes, for svg paths with pathLength="1" */
+.motion .stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.motion .in .stroke {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 2.2s var(--ease-in-out);
+}
+
+/* ---------- Page change: the next page climbs over the last one ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root) {
+    animation: none;
+  }
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: climb 0.8s var(--ease-in-out) both;
+  }
+}
+@keyframes climb {
+  from {
+    clip-path: polygon(
+      0 100%,
+      0 180%,
+      25% 180%,
+      25% 153%,
+      50% 153%,
+      50% 126%,
+      75% 126%,
+      75% 100%,
+      100% 100%,
+      100% 100%
+    );
+  }
+  to {
+    clip-path: polygon(0 100%, 0 0, 25% 0, 25% 0, 50% 0, 50% 0, 75% 0, 75% 0, 100% 0, 100% 100%);
+  }
+}
+
+@media (min-width: 70rem) {
+  .region.fit.hero {
+    --fit: max(33rem, 100svh);
+  }
+}

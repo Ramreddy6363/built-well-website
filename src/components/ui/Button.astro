@@ -1,0 +1,99 @@
+---
+interface Props {
+  href?: string;
+  size?: 'md' | 'lg';
+  tone?: 'dark' | 'light';
+  class?: string;
+  magnetic?: boolean;
+  id?: string;
+}
+const { href, size = 'md', tone = 'dark', class: className, magnetic = false, id } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+  {id}
+  {href}
+  type={href ? undefined : 'submit'}
+  data-astro-prefetch={href ? 'hover' : undefined}
+  data-magnetic={magnetic ? '' : undefined}
+  class:list={['btn', className]}
+  data-size={size}
+  data-tone={tone}
+>
+  <span>
+    <slot />
+  </span>
+</Tag>
+
+<style>
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-height: 3rem;
+    padding-inline: 1.625rem;
+    border-radius: 99rem;
+    overflow: clip;
+    isolation: isolate;
+    font-size: 1rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--white);
+    background: var(--black);
+    cursor: pointer;
+    transition:
+      color var(--dur-fast),
+      background-color var(--dur-fast);
+  }
+  .btn[data-size='lg'] {
+    min-height: 3.75rem;
+    padding-inline: 2.125rem;
+    font-size: 1.1875rem;
+  }
+  .btn[data-tone='light'] {
+    color: var(--black);
+    background: var(--white);
+  }
+  /* rust climbs up the button in steps */
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--rust);
+    clip-path: polygon(
+      0 100%,
+      0 180%,
+      33% 180%,
+      33% 150%,
+      66% 150%,
+      66% 120%,
+      100% 120%,
+      100% 100%
+    );
+    transition: clip-path 0.5s var(--ease-out);
+  }
+  @media (hover: hover) {
+    .btn:hover {
+      color: var(--white);
+    }
+    .btn:hover::before {
+      clip-path: polygon(0 100%, 0 0, 33% 0, 33% 0, 66% 0, 66% 0, 100% 0, 100% 100%);
+    }
+  }
+  @media (min-width: 70rem) {
+    .btn {
+      font-size: max(1rem, var(--text-small));
+    }
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn[aria-busy='true'] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+</style>

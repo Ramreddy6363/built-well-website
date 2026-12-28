@@ -1,0 +1,177 @@
+---
+import plant from '@/assets/scenes/plant-lines.png';
+import Region from '@/components/scenes/Region.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Img from '@/components/ui/Img.astro';
+import { site } from '@/data/site';
+
+/** from and to: the part of the drawing each service lives in, in px of 1440 */
+const services = [
+  {
+    name: 'Wastewater',
+    from: 0,
+    to: 290,
+    text: 'Daily running, reverse osmosis, filter presses, dosing pumps and operator training.',
+  },
+  {
+    name: 'Cooling',
+    from: 232,
+    to: 442,
+    text: 'Chillers, boilers, air handling, cooling towers, heat pumps and controls.',
+  },
+  {
+    name: 'Overhead cranes',
+    from: 432,
+    to: 634,
+    text: 'Planned care for EOT cranes and hoists. Parts straight from the maker.',
+  },
+  {
+    name: 'Production lines',
+    from: 622,
+    to: 826,
+    text: 'Robots, conveyors, guided vehicles, dock levellers and fast doors.',
+  },
+  {
+    name: 'Process cleaning',
+    from: 810,
+    to: 1012,
+    text: 'Paint booths, grates and jigs. High-pressure water and cryogenic blasting.',
+  },
+  {
+    name: 'Line changes',
+    from: 1000,
+    to: 1206,
+    text: 'Demolition, platforms, ductwork and lighting, under one project manager.',
+  },
+  {
+    name: 'Whole facilities',
+    from: 1190,
+    to: 1440,
+    text: 'Power, generators, compressed air, steam, fire safety and a help desk.',
+  },
+];
+const sizes = '(min-width: 48rem) 100vw, 172vw';
+---
+
+<section class="section-y" data-plant>
+  <div class="wrap mb-6 flex flex-col gap-3 lg:mb-[calc(1*var(--u))] lg:flex-row lg:items-end lg:justify-between">
+    <Heading lines={['Seven services,', 'one number to call.']} />
+    <a href={site.phone.href} class="type-number text-rust" data-reveal="fade">
+      {site.phone.label}
+    </a>
+  </div>
+  <div class="body">
+    <div class="picture">
+      <Region
+        size={[1440, 600]}
+        regions={{ phone: [0, 0, 840, 600], tablet: [0, 0, 1440, 600], desktop: [0, 0, 1440, 600] }}
+      >
+        <div class="base" data-reveal="draw">
+          <Img
+            src={plant}
+            alt="A factory cut open: wastewater tank, chillers, crane, robot, paint booth, platform and generator"
+            {sizes}
+            class="w-full"
+          />
+        </div>
+        <div class="focus" aria-hidden="true">
+          <Img src={plant} alt="" {sizes} class="w-full" />
+        </div>
+      </Region>
+    </div>
+    <ul class="wrap list">
+      {services.map((s) => (
+        <li class="service" data-from={s.from / 1440} data-to={s.to / 1440}>
+          <h3 class="text-[1.375rem] leading-snug font-medium md:text-[1.375rem] lg:text-[calc(1.45*var(--u))]">
+            {s.name}
+          </h3>
+          <p class="type-small mt-1 text-grey md:mt-0 lg:leading-[1.35]">{s.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .type-number {
+    font-size: clamp(1.75rem, 2.6vw, 3rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  .base {
+    transition: opacity 0.45s;
+  }
+  .focus {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 var(--fr, 100%) 0 var(--fl, 0%));
+    opacity: 0;
+    transition:
+      clip-path 0.6s var(--ease-out),
+      opacity 0.3s;
+  }
+  [data-plant].focused .focus {
+    opacity: 1;
+  }
+  [data-plant].focused .base {
+    opacity: 0.2;
+  }
+  .list {
+    margin-top: 1.5rem;
+  }
+  .service {
+    border-top: 1px solid var(--rule);
+    padding-block: 1.1rem;
+  }
+  .service h3 {
+    transition: color 0.4s;
+  }
+  [data-plant].focused .service:not(.on) h3 {
+    color: var(--grey);
+  }
+  [data-plant].focused .on h3 {
+    color: var(--rust);
+  }
+  @media (min-width: 48rem) {
+    .service {
+      display: grid;
+      grid-template-columns: 15rem 1fr;
+    }
+  }
+  @media (min-width: 70rem) {
+    /* the list beside the drawing, so pointing at one lights up the other */
+    .body {
+      display: grid;
+      grid-template-columns: 40vw 1fr;
+      align-items: center;
+      gap: 2vw;
+    }
+    .picture {
+      order: 2;
+    }
+    .list {
+      margin: 0;
+      padding-right: 0;
+    }
+    .service {
+      grid-template-columns: calc(13 * var(--u)) 1fr;
+      align-items: baseline;
+      gap: 1rem;
+      padding-block: calc(0.48 * var(--u));
+    }
+  }
+  /* Phone: the drawing stays and pans to the service being read */
+  @media (max-width: 47.99rem) {
+    :global(.motion) .picture {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      padding-block: 0.75rem;
+      background: var(--white);
+    }
+    :global(.motion) .picture :global(.stage) {
+      transform: translateX(calc(var(--pan, 0) * -41.667%));
+      transition: transform 0.7s var(--ease-out);
+    }
+  }
+</style>

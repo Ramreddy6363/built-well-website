@@ -1,0 +1,107 @@
+---
+import rail from '@/assets/photos/peg-rail.jpg';
+import Region from '@/components/scenes/Region.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Img from '@/components/ui/Img.astro';
+import { site } from '@/data/site';
+const benefits = [
+  'Medical cover from your first day',
+  'Paid holidays and time off',
+  'Paid life insurance',
+  'Help paying for your studies',
+  'A company clothing allowance',
+  'Two days a year for a charity you choose',
+];
+---
+
+<section class="section-y bg-card">
+  <div class="wrap mb-8 grid gap-4 lg:mb-[calc(1.6*var(--u))] lg:grid-cols-[56.200%_1fr]">
+    <Heading lines={['Work with us.']} />
+    <div data-reveal="fade">
+      <p class="max-w-[27rem] lg:max-w-[calc(30*var(--u))]">
+        Write and tell us what you do, and about a job you’re proud of.
+      </p>
+      <a
+        href={`mailto:${site.jobsEmail}?subject=Work%20with%20us`}
+        class="type-heading mt-1 inline-flex min-h-11 items-center text-rust underline decoration-transparent decoration-1 underline-offset-4 transition-colors hover:decoration-current"
+      >
+        {site.jobsEmail}
+      </a>
+    </div>
+  </div>
+  <Region
+    class="rail"
+    size={[1440, 506]}
+    regions={{ phone: [638, 0, 802, 506], tablet: [0, 0, 1440, 506], desktop: [0, 0, 1440, 506] }}
+  >
+    <Img
+      src={rail}
+      alt="Four hard hats on a peg rail, and a fifth sketched in pencil"
+      sizes="(min-width: 48rem) 100vw, 180vw"
+      class="absolute inset-0 size-full"
+    />
+    <a class="peg" href={`mailto:${site.jobsEmail}?subject=Work%20with%20us`} data-inview>
+      <svg
+        viewBox="0 0 735 960"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="11"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        {[
+          'M365 160c-135 0-300 130-300 310 0 130 45 220 75 300 30 90 140 123 230 123 100 0 190-33 220-113 35-90 75-180 75-310 0-180-165-310-300-310z',
+          'M150 330c-45 90-45 210 0 310 50 110 140 157 220 157 90 0 175-52 220-157 42-100 40-220-5-310',
+          'M318 730c-18-130-26-290-10-400 10-80 114-80 124 0 16 110 8 270-10 400',
+          'M250 225c-25 155-15 335 35 490m200-490c27 155 17 335-33 490',
+          'M90 415v85m553-85v85',
+          'M165 200c25-60 115-110 153-115m94 0c58 10 128 55 148 115m-355-8c35-32 85-47 115-52m92 0c38 8 88 25 113 50',
+        ].map((d, i) => (
+          <path class="stroke" pathLength="1" d={d} style={`transition-delay:${i * 180}ms`} />
+        ))}
+      </svg>
+      <span class="type-small text-center whitespace-nowrap">This peg’s free.</span>
+    </a>
+  </Region>
+  <ul class="wrap mt-6 md:grid md:grid-cols-2 md:gap-x-7 lg:mt-3 lg:gap-x-[4.400vw]">
+    {benefits.map((b, i) => (
+      <li
+        class="border-b border-rule py-3.5 font-medium lg:py-[calc(0.75*var(--u))] lg:text-[length:var(--text-body)]"
+        data-reveal="fade"
+        style={`--i:${i % 3};order:${i % 3}`}
+      >
+        {b}
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .peg {
+    position: absolute;
+    left: 84%;
+    top: 24.9%;
+    width: 11.5%;
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    transition: color 0.3s;
+  }
+  .peg:hover {
+    color: var(--rust-deep);
+  }
+  .peg svg {
+    width: 100%;
+  }
+  @media (min-width: 70rem) {
+    /* crop the bare wall above and below the hats */
+    :global(.region.rail) {
+      --tall: min(35.1vw, var(--screen) - 2 * var(--section-y) - 20.5 * var(--u) - 1.5rem);
+      aspect-ratio: auto;
+      height: var(--tall);
+    }
+    :global(.region.rail .stage) {
+      top: calc((var(--tall) - 35.1vw) * 0.42);
+    }
+  }
+</style>

@@ -1,0 +1,110 @@
+---
+import director from '@/assets/photos/director.jpg';
+import elevation from '@/assets/scenes/elevation-lines.png';
+import Heading from '@/components/ui/Heading.astro';
+import Img from '@/components/ui/Img.astro';
+---
+
+<section class="section-y relative lg:min-h-(--screen) lg:py-0">
+  <div class="wrap relative z-10 lg:absolute lg:top-(--section-y) lg:max-w-[42vw]">
+    <Heading lines={['Over 32 years', 'on site.']} />
+    <div
+      class="mt-6 grid grid-cols-[auto_1fr] items-center md:[&>picture]:row-span-2 lg:[&>picture]:row-span-1 gap-x-4 gap-y-6 md:mt-8 md:items-start md:gap-x-6 lg:mt-[calc(2*var(--u))] lg:gap-x-7"
+      data-reveal="fade"
+    >
+      <Img
+        src={director}
+        alt="Natarajan M.V"
+        sizes="181px"
+        class="size-30 object-cover md:size-42 lg:size-[calc(11*var(--u))] lg:max-h-[14rem] lg:max-w-[14rem]"
+        quality={80}
+      />
+      <div class="md:mt-2">
+        <h3 class="type-heading">Natarajan M.V</h3>
+        <p class="text-grey">Founder and director</p>
+      </div>
+      <p class="col-span-full md:col-span-1 md:-mt-4 lg:col-span-full lg:mt-0 lg:max-w-[calc(30*var(--u))]">
+        He trained in maintenance engineering and construction at NTTF, then worked in India, the
+        U.A.E and East Africa.
+      </p>
+    </div>
+  </div>
+  <figure class="town">
+    <div data-rise>
+      <Img
+        src={elevation}
+        alt="Pencil elevation: a house, an office block and a tower with a crane, side by side"
+        sizes="100vw"
+        class="w-full"
+      />
+    </div>
+    <figcaption class="labels font-medium">
+      <span>Homes</span>
+      <span>
+        <i class="md:hidden">Offices</i>
+        <i class="max-md:hidden">Commercial buildings</i>
+      </span>
+      <span>
+        <i class="md:hidden">Towers</i>
+        <i class="max-md:hidden">High-rise towers</i>
+      </span>
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  .town {
+    margin: 1.5rem 0 0;
+  }
+  /* the sheet is empty under the ground line */
+  .town > div {
+    margin-bottom: -8.5%;
+  }
+  @media (min-width: 70rem) {
+    /* sized so the tower and its label both stand inside the window */
+    .town {
+      width: min(100%, (var(--screen) - 7rem) / 0.565);
+      margin: 0 0 0 auto;
+      padding-bottom: 1.25rem;
+    }
+  }
+  .labels {
+    position: relative;
+    height: 1.6em;
+    margin-top: 0.6rem;
+    font-size: 1.0625rem;
+  }
+  .labels span {
+    position: absolute;
+    white-space: nowrap;
+    left: 6%;
+  }
+  .labels span:nth-child(2) {
+    left: 43%;
+  }
+  .labels span:nth-child(3) {
+    left: 75%;
+  }
+  .labels i {
+    font-style: normal;
+  }
+  @media (min-width: 48rem) {
+    .labels {
+      font-size: 1.1875rem;
+    }
+    .labels span:first-child {
+      left: 11%;
+    }
+    .labels span:nth-child(2) {
+      left: 46%;
+    }
+    .labels span:nth-child(3) {
+      left: 74.3%;
+    }
+  }
+  @media (min-width: 70rem) {
+    .labels {
+      font-size: var(--text-heading);
+    }
+  }
+</style>

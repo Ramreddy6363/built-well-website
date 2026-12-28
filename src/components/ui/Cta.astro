@@ -1,0 +1,14 @@
+---
+import Button from './Button.astro';
+import { site } from '@/data/site';
+const { class: className } = Astro.props;
+---
+
+<div class:list={['flex flex-wrap items-center gap-x-6 gap-y-3', className]} data-reveal="fade">
+  <Button href="/visit/" magnetic>
+    Ask for a visit
+  </Button>
+  <a href={site.phone.href} class="inline-flex min-h-11 items-center font-medium hover:text-rust">
+    {site.phone.label}
+  </a>
+</div>

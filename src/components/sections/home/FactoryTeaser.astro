@@ -1,0 +1,32 @@
+---
+import BuildScene from '@/components/scenes/BuildScene.astro';
+import Heading from '@/components/ui/Heading.astro';
+import TextLink from '@/components/ui/TextLink.astro';
+import { scenes } from '@/data/scenes';
+---
+
+<section class="bg-card pt-(--section-y)">
+  <div class="wrap mb-8 grid gap-4 md:mb-10 lg:mb-[calc(2.5*var(--u))] lg:grid-cols-[53%_1fr] lg:gap-0">
+    <Heading lines={['Factories start', 'on paper too.']} />
+    <div data-reveal="fade">
+      <p class="type-lead max-w-[46rem] text-[1.25rem] md:text-[length:var(--text-lead)] lg:max-w-[40vw]">
+        Cooling and mechanical, overhead cranes, wastewater plants, production lines, whole
+        facilities, process cleaning and line changes.
+      </p>
+      <TextLink href="/factories/" class="text-rust-deep! mt-3 lg:mt-[calc(1*var(--u))]">
+        See factory services
+      </TextLink>
+    </div>
+  </div>
+  <BuildScene scene={scenes.booth} tiles class="fit booth" />
+</section>
+
+<style is:global>
+  @media (min-width: 70rem) {
+    /* what the words above leave free */
+    .region.booth {
+      --fit: calc(var(--screen) - var(--section-y) - 13.2 * var(--u));
+      --zoom: 9;
+    }
+  }
+</style>

@@ -1,0 +1,37 @@
+---
+import Base from '@/layouts/Base.astro';
+import Hero from '@/components/sections/Hero.astro';
+import BringTheDrawing from '@/components/sections/home/BringTheDrawing.astro';
+import Clients from '@/components/sections/home/Clients.astro';
+import FactoryTeaser from '@/components/sections/home/FactoryTeaser.astro';
+import KitchenCalendar from '@/components/sections/home/KitchenCalendar.astro';
+import PlotToPorch from '@/components/sections/home/PlotToPorch.astro';
+import { scenes } from '@/data/scenes';
+---
+
+<Base
+  overPhoto
+  title="Built Well Construction | Homes and renovations in Dar es Salaam"
+  description="New homes, renovations and factory services in Dar es Salaam. You draw it, we build it, from the first line to the last light switch."
+>
+  <Hero
+    scene={scenes.home}
+    lines={['You draw it.', 'We build it.']}
+    intro="New homes and renovations in Dar es Salaam, from the first line to the last light switch."
+  >
+    <figure
+      slot="foot"
+      class="wrap z-10 pt-6 lg:absolute lg:bottom-[calc(3*var(--u))] lg:pt-0"
+      data-reveal="fade"
+      style="--i:6"
+    >
+      <blockquote class="font-medium">“…this project went off like clockwork.”</blockquote>
+      <figcaption class="type-small text-grey">Homeowner, Dar es Salaam. Kitchen, 2021</figcaption>
+    </figure>
+  </Hero>
+  <PlotToPorch />
+  <KitchenCalendar />
+  <FactoryTeaser />
+  <Clients />
+  <BringTheDrawing />
+</Base>
