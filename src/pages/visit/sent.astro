@@ -4,7 +4,7 @@ import sketch from '@/assets/photos/kitchen-sketch.jpg';
 import tape from '@/assets/objects/steel-tape.jpg';
 import Heading from '@/components/ui/Heading.astro';
 import Img from '@/components/ui/Img.astro';
-import { site } from '@/data/site';
+import { local, site } from '@/data/site';
 const rows = [
   ['kind', 'For'],
   ['work', 'Work'],
@@ -36,7 +36,7 @@ const rows = [
         ))}
       </dl>
       <div class="mt-3 flex flex-col gap-x-8 md:flex-row md:items-center md:justify-between lg:mt-6 lg:flex-col lg:items-start lg:gap-8">
-        <a href="/visit/" class="inline-flex min-h-11 items-center font-medium text-rust">
+        <a href={local('/visit/')} class="inline-flex min-h-11 items-center font-medium text-rust">
           Change something
         </a>
         <p>

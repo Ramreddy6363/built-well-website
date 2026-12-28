@@ -9,7 +9,7 @@ npm run build    # type check + build to dist/
 npm run preview
 ```
 
-Upload `dist/` to any static host.
+Every push to `main` deploys to GitHub Pages (`.github/workflows/deploy.yml`). Links to pages and public files go through `local()` in `src/data/site.ts`, so they work under a sub-path.
 
 ## Before going live
 - `PUBLIC_FORM_ENDPOINT`: URL that accepts the visit form (see `.env.example`). Without it the form opens a ready-written email. The service must check file types, sizes and spam itself.

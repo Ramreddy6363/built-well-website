@@ -1,4 +1,6 @@
 ---
+import { local } from '@/data/site';
+
 interface Props {
   href?: string;
   size?: 'md' | 'lg';
@@ -13,7 +15,7 @@ const Tag = href ? 'a' : 'button';
 
 <Tag
   {id}
-  {href}
+  href={href?.startsWith('/') ? local(href) : href}
   type={href ? undefined : 'submit'}
   data-astro-prefetch={href ? 'hover' : undefined}
   data-magnetic={magnetic ? '' : undefined}

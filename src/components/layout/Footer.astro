@@ -1,13 +1,13 @@
 ---
 import Logo from '@/components/ui/Logo.astro';
-import { nav, site } from '@/data/site';
+import { local, nav, site } from '@/data/site';
 const link = 'inline-flex min-h-9 items-center transition-colors hover:text-black';
 ---
 
 <footer class="wrap pt-14 pb-10 md:pt-20 lg:pt-14 lg:pb-8">
   <div class="grid gap-9 md:grid-cols-[1.3fr_1.1fr_1fr] lg:grid-cols-[1.05fr_1fr_1fr_1fr] lg:gap-0">
     <a
-      href="/"
+      href={local('/')}
       aria-label={`${site.name}, home`}
       class="justify-self-start md:col-span-full lg:col-span-1"
     >

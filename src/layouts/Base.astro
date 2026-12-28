@@ -3,7 +3,7 @@ import '@/styles/global.css';
 import font from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
 import Footer from '@/components/layout/Footer.astro';
 import Header from '@/components/layout/Header.astro';
-import { site } from '@/data/site';
+import { local, site } from '@/data/site';
 
 interface Props {
   title: string;
@@ -18,8 +18,8 @@ const business = {
   '@context': 'https://schema.org',
   '@type': 'GeneralContractor',
   name: site.legalName,
-  url: Astro.site,
-  image: new URL('/og.jpg', Astro.site),
+  url: new URL(local('/'), Astro.site),
+  image: new URL(local('/og.jpg'), Astro.site),
   telephone: site.phone.label,
   email: site.email,
   foundingDate: site.founded,
@@ -47,10 +47,10 @@ const business = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/og.jpg', Astro.site)} />
+    <meta property="og:image" content={new URL(local('/og.jpg'), Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#ffffff" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={local('/favicon.svg')} type="image/svg+xml" />
     <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     <script is:inline>
       // A page change that is cut short is not an error worth reporting

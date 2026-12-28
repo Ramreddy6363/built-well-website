@@ -1,5 +1,8 @@
 ---
+import { local } from '@/data/site';
+
 interface Props {
+  /** a path on this site */
   href: string;
   class?: string;
 }
@@ -7,7 +10,7 @@ const { href, class: className } = Astro.props;
 ---
 
 <a
-  {href}
+  href={local(href)}
   data-astro-prefetch
   class:list={['group inline-flex min-h-11 items-center gap-3 font-medium text-rust', className]}
 >

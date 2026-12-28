@@ -14,8 +14,11 @@ export const site = {
   },
 } as const;
 
+/** A path on this site, wherever the site is hosted: '/visit/' or '/built-well-website/visit/'. */
+export const local = (path: string) => import.meta.env.BASE_URL.replace(/\/$/, '') + path;
+
 export const nav = [
-  { label: 'Homes', href: '/homes/' },
-  { label: 'Factories', href: '/factories/' },
-  { label: 'About', href: '/about/' },
+  { label: 'Homes', href: local('/homes/') },
+  { label: 'Factories', href: local('/factories/') },
+  { label: 'About', href: local('/about/') },
 ] as const;

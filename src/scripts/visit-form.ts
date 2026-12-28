@@ -1,4 +1,4 @@
-import { site } from '@/data/site';
+import { local, site } from '@/data/site';
 import { readRequest, saveRequest } from './request';
 
 const MAX_MB = 10;
@@ -156,7 +156,7 @@ form.addEventListener('submit', async (event) => {
     });
     if (!response.ok) throw new Error(String(response.status));
     saveRequest(request);
-    location.assign('/visit/sent/');
+    location.assign(local('/visit/sent/'));
   } catch {
     status.textContent = `That didn’t go through. Nothing you wrote is lost. Try again, or call ${site.phone.label}.`;
     send.disabled = false;

@@ -1,7 +1,7 @@
 ---
 import Button from '@/components/ui/Button.astro';
 import Logo from '@/components/ui/Logo.astro';
-import { nav, site } from '@/data/site';
+import { local, nav, site } from '@/data/site';
 
 interface Props {
   /** the button sits on a photograph at the top of the page */
@@ -19,7 +19,7 @@ const inSection = nav.some((n) => path.startsWith(n.href));
   class="wrap fixed inset-x-0 top-0 z-50 flex h-(--header-h) items-center gap-8"
   data-over-photo={overPhoto ? '' : undefined}
 >
-  <a href="/" aria-label={`${site.name}, home`} class="-m-1 p-1">
+  <a href={local('/')} aria-label={`${site.name}, home`} class="-m-1 p-1">
     <Logo class="logo w-12 md:w-14" />
   </a>
   <nav aria-label="Main" class="hidden md:block">
@@ -82,7 +82,7 @@ const inSection = nav.some((n) => path.startsWith(n.href));
 >
   <div class="flex h-full flex-col overflow-y-auto">
     <div class="wrap flex h-(--header-h) flex-none items-center justify-between">
-      <a href="/" aria-label={`${site.name}, home`}>
+      <a href={local('/')} aria-label={`${site.name}, home`}>
         <Logo class="w-12" />
       </a>
       <form method="dialog">
