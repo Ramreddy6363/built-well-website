@@ -1,108 +1,125 @@
-@import '@fontsource-variable/instrument-sans/wght.css';
 @import 'tailwindcss';
-@import './tokens.css';
 @import './motion.css';
 
-@theme inline {
+@font-face {
+  font-family: 'Inter Tight';
+  src: url('@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Tokens. Sizes are rem; on desktop the root size follows the window, so the layout keeps its proportions. */
+@theme {
   --breakpoint-*: initial;
-  --breakpoint-md: 48rem;
-  --breakpoint-lg: 70rem;
-
-  --color-black: var(--black);
-  --color-white: var(--white);
-  --color-grey: var(--grey);
-  --color-rust: var(--rust);
-  --color-rust-deep: var(--rust-deep);
-  --color-mauve: var(--mauve);
-  --color-card: var(--card);
-  --color-rule: var(--rule);
-
-  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --ease-out: var(--ease-out);
+  --breakpoint-tab: 40rem;
+  --breakpoint-desk: 70rem;
+  --font-sans: 'Inter Tight', system-ui, sans-serif;
+  --color-*: initial;
+  --color-white: #fff;
+  --color-ink: #1d120c;
+  --color-walnut: #4a2a1e;
+  --color-gold: #d9a02b;
+  --color-gold-deep: #96650f;
+  --color-grey: #6e6662;
+  --color-line: #d6d1ce;
+  --color-mist: #f3f2f1;
+  --color-error: #b3261e;
+}
+:root {
+  --px: 0.0625rem;
+  --margin: 1.25rem;
+  --section: 4.5rem;
+  --stack: 2rem;
+  --type-display: min(5.25rem, 21.5vw);
+  --type-title: 2.75rem;
+  --type-lead: 1.4375rem;
+  --type-name: 1.25rem;
+  --type-body: 1rem;
+  --notch-w: 13.125rem;
+  --notch-h: 2.5rem;
+  --notch-s: 3.0625rem;
+  --brown: linear-gradient(215deg, #5a3627, #331d14 55%, #1d120c);
+  --sheen: linear-gradient(135deg, #fff0 16%, #ffffff05 36%, #ffffff1f 48%, #fff0 48.3%, #fff0 51.4%, #ffffff12 55.4%, #fff0 55.8%);
+  --warm:
+    radial-gradient(ellipse 85% 55% at 10% 0%, #ffffff2e, #ffffff0f 50%, #fff0),
+    radial-gradient(ellipse 100% 60% at 100% 112%, #db962be6, #9c5420a6 40%, #4a2a1e00),
+    radial-gradient(ellipse 70% 45% at 0% 100%, #6b3a26cc, #4a2a1e80 50%, #1d120c00),
+    linear-gradient(#5a3425, #3a2117 50%, #1d120c);
+  --out: cubic-bezier(0.22, 1, 0.36, 1);
+  --in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+@media (min-width: 40rem) {
+  :root {
+    --margin: 3rem;
+    --section: 6.5rem;
+    --stack: 2.75rem;
+    --type-display: 6.75rem;
+    --type-title: 3.5rem;
+    --type-lead: 1.75rem;
+    --type-name: 1.375rem;
+    --type-body: 1.0625rem;
+    --notch-w: 18.75rem;
+    --notch-h: 3.25rem;
+    --notch-s: 5.6875rem;
+  }
+}
+@media (min-width: 70rem) {
+  html { font-size: min(calc(50% + 0.5556vw), 137%); }
+  :root {
+    --margin: 5rem;
+    --section: 8.5rem;
+    --stack: 3.5rem;
+    --type-display: 9.25rem;
+    --type-title: 4.25rem;
+    --type-lead: 2.125rem;
+    --type-name: 1.5rem;
+    --notch-w: 45rem;
+    --notch-h: 4rem;
+    --notch-s: 7.6875rem;
+  }
 }
 
 @layer base {
-  html {
-    scroll-padding-top: var(--bar);
-    background: var(--white);
-    color: var(--black);
-    -webkit-text-size-adjust: 100%;
-  }
-  body {
-    font-family: var(--font-sans);
-    font-size: var(--text-body);
-    line-height: 1.45;
-    letter-spacing: -0.01em;
-    -webkit-font-smoothing: antialiased;
-    overflow-x: clip;
-  }
-  h1,
-  h2,
-  h3 {
-    text-wrap: balance;
-  }
-  p {
-    text-wrap: pretty;
-  }
-  :focus-visible {
-    outline: 2px solid var(--rust);
-    outline-offset: 4px;
-  }
-  ::selection {
-    background: var(--rust);
-    color: var(--white);
-  }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; }
+  body { font-family: var(--font-sans); font-size: var(--type-body); line-height: 1.5; color: var(--color-ink); background: #fff; -webkit-font-smoothing: antialiased; }
+  /* Pieces that slide in from the sides, and the map that runs off the edge, never widen the page */
+  main, body > footer { overflow-x: clip; }
+  ::selection { background: var(--color-gold); color: var(--color-ink); }
+  :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 3px; }
+  a, button, label, summary { -webkit-tap-highlight-color: transparent; }
+  button { cursor: pointer; }
+  a[href^='tel'] { white-space: nowrap; }
 }
 
-/* Type styles: size comes from the token of the current screen */
-@utility type-hero {
-  font-size: var(--text-hero);
-  font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -0.045em;
-}
-@utility type-title {
-  font-size: var(--text-title);
-  font-weight: 500;
-  line-height: 1.03;
-  letter-spacing: -0.045em;
-}
-@utility type-quote {
-  font-size: var(--text-quote);
-  font-weight: 500;
-  line-height: 1.09;
-  letter-spacing: -0.04em;
-}
-@utility type-heading {
-  font-size: var(--text-heading);
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-}
-@utility type-lead {
-  font-size: var(--text-lead);
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-}
-@utility type-body {
-  font-size: var(--text-body);
-  line-height: 1.45;
-}
-@utility type-small {
-  font-size: var(--text-small);
-  line-height: 1.45;
+@layer components {
+  .wrap { width: min(100% - 2 * var(--margin), 80rem); margin-inline: auto; }
+  .section { padding-top: var(--section); }
+  .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack); }
+
+  .display, .title { font-weight: 500; line-height: 0.94; }
+  .display { font-size: var(--type-display); letter-spacing: -0.03em; margin-left: -0.04em; }
+  .title { font-size: var(--type-title); letter-spacing: -0.026em; }
+  .lead { font-size: var(--type-lead); line-height: 1.3; font-weight: 600; letter-spacing: -0.024em; text-wrap: pretty; }
+  .name { font-size: var(--type-name); line-height: 1.2; font-weight: 500; letter-spacing: -0.018em; text-wrap: balance; }
+  .copy { font-size: var(--type-body); line-height: 1.5; text-wrap: pretty; }
+  .small { font-size: 0.875rem; line-height: 1.42; }
+  /* One masked line of a heading; the padding keeps descenders inside the mask */
+  .ln { display: block; overflow: clip; padding: 0.06em 0.06em 0.2em; margin: -0.06em -0.06em -0.2em; }
+  .ln + .ln { margin-top: -0.26em; }
+  .ln > span { display: block; white-space: nowrap; }
+
+  .dot { flex: none; border-radius: 50%; background: var(--color-gold-deep); width: 7px; height: 7px; }
+
+  /* Section head: heading, copy, button */
+  .head { display: grid; gap: 1.25rem; justify-items: start; }
+  @media (min-width: 40rem) { .head { grid-template-columns: 15.625rem 1fr auto; gap: 2rem; align-items: start; } }
+  @media (min-width: 70rem) { .head { grid-template-columns: 27.5rem 1fr auto; } }
+
+  .link { position: relative; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size 0.45s var(--out); }
+  .link:hover, .link:focus-visible { background-size: 100% 1.5px; }
 }
 
-/* Layout */
-@utility wrap {
-  padding-inline: var(--page-x);
-}
-@utility section-y {
-  padding-block: var(--section-y);
-}
-@utility stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-block);
+/* Buttons in section heads are the small size until there is room */
+@media (max-width: 69.99rem) {
+  .btn.head-btn { --h: 2.625rem; --cap: 3.125rem; padding: 0 0.5625rem 0 1.25rem; gap: 1.625rem; font-size: 0.90625rem; }
 }

@@ -1,0 +1,69 @@
+---
+import { CalendarCheck, GraduationCap, HeartPulse, Wallet } from '@lucide/astro';
+import roof from '@/assets/photos/rooftop.jpg';
+import water from '@/assets/photos/waterproofing.jpg';
+import Button from '@/components/ui/Button.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Notch from '@/components/ui/Notch.astro';
+import Photo from '@/components/ui/Photo.astro';
+import { site } from '@/data/site';
+const benefits = [
+  { icon: Wallet, name: 'Pay', text: 'Competitive salary, with a bonus tied to results' },
+  { icon: HeartPulse, name: 'Health', text: 'Medical, dental and vision cover from your first day' },
+  { icon: GraduationCap, name: 'Learning', text: 'Education costs repaid, and a scholarship fund' },
+  { icon: CalendarCheck, name: 'Time', text: 'Paid holidays, and two days a year to volunteer' },
+];
+---
+
+<section class="wrap work">
+  <div class="head" data-seen>
+    <Heading lines={['Work', 'With Us']} />
+    <p class="copy">If you like a busy site and a team that takes responsibility, write to {site.emails[1]}.</p>
+    <Button href={`mailto:${site.emails[1]}`} class="head-btn">Write to us</Button>
+  </div>
+  <div class="here">
+    <Photo src={roof} alt="A technician checking a row of chillers on a rooftop" sizes="(min-width: 70rem) 78vw, (min-width: 40rem) 96vw, 175vw" class="side" at="42% 50%" />
+    <Photo src={water} alt="A worker rolling waterproofing onto a flat roof" sizes="(min-width: 70rem) 78vw, 96vw" class="side second" delay={0.12} />
+    <div class="photo panel" data-photo data-shine style="--d:.24s">
+      <div class="shot"><span class="sheen"></span></div>
+      <Notch at="top" /><Notch at="bottom" />
+      <ul data-group>
+        {benefits.map(({ icon: Icon, name, text }) => <li><span class="plate"><Icon stroke-width={1.6} aria-hidden="true" /></span><div><h3>{name}</h3><p>{text}</p></div></li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .work { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack); padding-block: var(--section); }
+  .here { display: grid; gap: 1rem; }
+  .here :global(.side) { height: 21.25rem; }
+  .here :global(.second) { display: none; }
+  .panel { position: relative; overflow: hidden; color: #fff; }
+  .shot { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse 95% 60% at 100% 112%, #db962be6, #9c5420a6 40%, #4a2a1e00), radial-gradient(ellipse 70% 45% at 0% 100%, #6b3a26cc, #4a2a1e80 50%, #1d120c00), linear-gradient(#4a2a1e, #3a2117 45%, #1d120c); }
+  .sheen { position: absolute; inset: 0 -40%; background: var(--sheen); opacity: 0.35; translate: calc(var(--mx, 0) * 12%) 0; transition: translate 1.2s var(--out); }
+  ul { position: relative; display: grid; gap: 1.75rem; padding: 2.5rem 1.5rem 2.75rem; }
+  li { display: flex; align-items: flex-start; gap: 1rem; }
+  .plate { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 0.85rem; color: #e5b24a; background: linear-gradient(195deg, #6b4635 9%, #452a1e 91%); box-shadow: inset 0 0 0 1px #ffffff1f, inset 0 1px 0 #ffffff2e, 0 6px 12px #00000059; transition: translate 0.5s var(--out); }
+  .plate :global(svg) { width: 43%; height: 43%; }
+  h3 { font-size: 1.5rem; line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; margin-bottom: 0.375rem; }
+  li p { font-size: 1rem; line-height: 1.38; color: #ffffffc7; }
+  @media (hover: hover) { li:hover .plate { translate: 0 -4px; } }
+  @media (min-width: 40rem) {
+    .here { grid-template-columns: 1fr 1fr; }
+    .here :global(.side) { height: 25rem; }
+    .here :global(.second) { display: block; }
+    .panel { grid-column: 1 / -1; }
+    ul { grid-template-columns: 1fr 1fr; gap: 1.75rem 2rem; padding: 3rem 2rem; }
+  }
+  @media (min-width: 70rem) {
+    .here { grid-template-columns: 1fr 1fr 27.5rem; gap: 1.5rem; }
+    .here :global(.side) { height: 35rem; }
+    .panel { grid-column: auto; }
+    ul { grid-template-columns: 1fr; height: 100%; align-content: space-between; padding: 2.75rem 2.25rem 2.9rem; }
+    li { align-items: center; gap: 1.25rem; }
+    .plate { width: 3.5rem; height: 3.5rem; border-radius: 1rem; }
+    h3 { font-size: 1.75rem; }
+    li p { font-size: 1.0625rem; line-height: 1.41; }
+  }
+</style>

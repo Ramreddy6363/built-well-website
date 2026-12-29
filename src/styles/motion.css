@@ -1,194 +1,61 @@
-/*
- * Everything that is hidden before it animates sits behind html.motion. That class is only
- * set when scripts run and the visitor has not asked for reduced motion.
- */
+/* All motion lives here. Hidden states apply only under html.motion, which is set when scripts
+   run and reduced motion is off; without it every page shows its finished design. */
 
-/* ---------- Region: one stage, a different crop per screen ---------- */
-.region {
-  --x: var(--px);
-  --y: var(--py);
-  --w: var(--pw);
-  --h: var(--ph);
-  position: relative;
-  overflow: clip;
-  aspect-ratio: var(--w) / var(--h);
-}
-@media (min-width: 48rem) {
-  .region {
-    --x: var(--tx);
-    --y: var(--ty);
-    --w: var(--tw);
-    --h: var(--th);
+/* The signature: a photo or a page rises in five storeys, like a skyline going up */
+@keyframes skyline {
+  0% {
+    clip-path: polygon(0 100%, 0 100%, 20% 100%, 20% 100%, 40% 100%, 40% 100%, 60% 100%, 60% 100%, 80% 100%, 80% 100%, 100% 100%, 100% 100%);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.7);
+  }
+  38% {
+    clip-path: polygon(0 100%, 0 74%, 20% 74%, 20% 44%, 40% 44%, 40% 82%, 60% 82%, 60% 54%, 80% 54%, 80% 90%, 100% 90%, 100% 100%);
+    animation-timing-function: linear;
+  }
+  62% {
+    clip-path: polygon(0 100%, 0 30%, 20% 30%, 20% 8%, 40% 8%, 40% 42%, 60% 42%, 60% 16%, 80% 16%, 80% 54%, 100% 54%, 100% 100%);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+  100% {
+    clip-path: polygon(0 100%, 0 0, 20% 0, 20% 0, 40% 0, 40% 0, 60% 0, 60% 0, 80% 0, 80% 0, 100% 0, 100% 100%);
   }
 }
-@media (min-width: 70rem) {
-  .region {
-    --x: var(--dx);
-    --y: var(--dy);
-    --w: var(--dw);
-    --h: var(--dh);
-  }
-  /*
-   * fit: never taller than --fit. The stage shrinks with it and keeps to the right edge, so the
-   * photograph still bleeds and the words keep their clear side. --zoom lets the sky be cropped.
-   */
-  .region.fit {
-    --fit: var(--screen);
-    --zoom: 1.1;
-    aspect-ratio: auto;
-    height: min(100vw * var(--h) / var(--w), var(--fit));
-  }
-  .region.fit .stage {
-    inset: auto 0 0 auto;
-    width: min(100%, var(--fit) * var(--zoom) * var(--sw) / var(--sh));
-  }
-}
-.stage {
-  position: absolute;
-  left: calc(var(--x) / var(--w) * -100%);
-  top: calc(var(--y) / var(--h) * -100%);
-  width: calc(var(--sw) / var(--w) * 100%);
-  aspect-ratio: var(--sw) / var(--sh);
-}
-.stage picture {
-  display: contents;
-}
-.lines,
-.built {
-  position: absolute;
-  inset: 0;
-}
-.lines img,
-.built img {
-  position: absolute;
-  max-width: none;
-}
+@keyframes settle { from { scale: 1.16; } }
+@keyframes line-up { from { translate: 0 110%; } }
+@keyframes open-y { from { scale: 1 0; } }
+@keyframes fade-up { from { opacity: 0; translate: 0 1.25rem; } }
+@keyframes drop-in { 0% { translate: 0 -70%; opacity: 0; } 60% { opacity: 1; } 100% { translate: 0 0; } }
+@keyframes pop { 0% { scale: 0; } 70% { scale: 1.12; } 100% { scale: 1; } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes ring { from { scale: 1; opacity: 0.7; } to { scale: 2.6; opacity: 0; } }
 
-/* ---------- Scenes ---------- */
-.motion [data-scene]:not(.ready) .built {
-  visibility: hidden;
-}
-.motion [data-scene='load'] .lines {
-  mask-image: linear-gradient(100deg, #000 40%, transparent 60%);
-  mask-size: 260% 100%;
-  animation: sketch 1.6s 0.1s var(--ease-out) both;
-}
-@keyframes sketch {
-  from {
-    mask-position: 100% 0;
-  }
-  to {
-    mask-position: 0 0;
-  }
-}
-
-/* ---------- Text ---------- */
-/* room for descenders inside the mask */
-.line {
-  display: block;
-  overflow: clip;
-  padding-bottom: 0.16em;
-  margin-bottom: -0.16em;
-  padding-inline: 0.05em;
-  margin-inline: -0.09em -0.05em;
-}
-.line > span {
-  display: block;
-}
-.motion [data-reveal='lines'] .line > span {
-  transform: translateY(118%);
-  transition: transform var(--dur-slow) calc(var(--i, 0) * 90ms) var(--ease-out);
-}
-.motion [data-reveal='lines'].in .line > span {
-  transform: none;
-}
-
-.motion [data-reveal='fade'] {
-  opacity: 0;
-  transform: translateY(20px);
-  transition:
-    opacity var(--dur-base) calc(var(--i, 0) * 70ms) var(--ease-out),
-    transform var(--dur-base) calc(var(--i, 0) * 70ms) var(--ease-out);
-}
-.motion [data-reveal='fade']:is(.in, :focus-within) {
-  opacity: 1;
-  transform: none;
-}
-
-/* A picture uncovered from the ground up */
-.motion [data-reveal='rise'] {
-  clip-path: inset(100% 0 0 0);
-  transition: clip-path 0.85s calc(var(--i, 0) * 70ms) var(--ease-out);
-}
-.motion [data-reveal='rise'] img {
-  transform: scale(1.18);
-  transition: transform 1.2s calc(var(--i, 0) * 70ms) var(--ease-out);
-}
-.motion [data-reveal='rise'].in {
-  clip-path: inset(0);
-}
-.motion [data-reveal='rise'].in img {
-  transform: none;
-}
-
-/* A drawing or rule laid down from left to right */
-.motion [data-reveal='draw'] {
-  clip-path: inset(-10% 100% -10% 0);
-  transition: clip-path 0.9s calc(var(--i, 0) * 70ms) var(--ease-out);
-}
-.motion [data-reveal='draw'].in {
-  clip-path: inset(-10% 0 -10% 0);
-}
-
-.motion .ink > span {
-  opacity: 0.55;
-}
-
-/* Pencil strokes, for svg paths with pathLength="1" */
-.motion .stroke {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-.motion .in .stroke {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 2.2s var(--ease-in-out);
-}
-
-/* ---------- Page change: the next page climbs over the last one ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-  ::view-transition-old(root) {
-    animation: none;
-  }
-  ::view-transition-new(root) {
-    mix-blend-mode: normal;
-    animation: climb 0.8s var(--ease-in-out) both;
-  }
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root) { animation: none; }
+  ::view-transition-old(root) { animation: 0.8s both page-back; mix-blend-mode: normal; }
+  ::view-transition-new(root) { animation: 0.8s both skyline; mix-blend-mode: normal; }
+  /* Same-page changes (portfolio filter) only move their own parts */
+  .filtering::view-transition-old(root), .filtering::view-transition-new(root) { animation: none; }
+  .filtering::view-transition-group(*) { animation-duration: 0.6s; animation-timing-function: var(--out); }
 }
-@keyframes climb {
-  from {
-    clip-path: polygon(
-      0 100%,
-      0 180%,
-      25% 180%,
-      25% 153%,
-      50% 153%,
-      50% 126%,
-      75% 126%,
-      75% 100%,
-      100% 100%,
-      100% 100%
-    );
-  }
-  to {
-    clip-path: polygon(0 100%, 0 0, 25% 0, 25% 0, 50% 0, 50% 0, 75% 0, 75% 0, 100% 0, 100% 100%);
-  }
-}
+@keyframes page-back { to { filter: brightness(0.45); scale: 0.97; } }
 
-@media (min-width: 70rem) {
-  .region.fit.hero {
-    --fit: max(33rem, 100svh);
-  }
+.motion {
+  /* Things that rise together; script adds .in to the group and --i to each child */
+  [data-group] > * { opacity: 0; translate: 0 1.75rem; }
+  [data-group].in > * { opacity: 1; translate: none; transition: opacity 0.8s, translate 0.9s var(--out); transition-delay: calc(var(--i, 0) * 80ms); }
+  [data-group].in > *:focus-within { transition-delay: 0s; }
+
+  .ln > span { translate: 0 112%; }
+  .in > .ln > span, .in .head .ln > span { translate: none; transition: translate 1.05s var(--out); }
+  .in > .ln + .ln > span { transition-delay: 0.11s; }
+
+  /* Photos */
+  .photo:not(.now) .shot { clip-path: inset(100% 0 0 0); }
+  .photo.in .shot { clip-path: none; animation: skyline 1.15s var(--d, 0s) backwards; }
+  .photo.in .shot img { animation: settle 1.7s var(--d, 0s) var(--out) backwards; }
+  .photo:not(.now) .notch { scale: 1 0; }
+  .photo.in .notch { scale: 1; transition: scale 0.7s calc(var(--d, 0s) + 0.75s) var(--out); }
+
+  /* Words that fill with ink as they are read: --p is the scroll progress */
+  .ink .w { opacity: clamp(0.16, calc(var(--p, 0) * (var(--n) + 3) - var(--i)), 1); }
 }

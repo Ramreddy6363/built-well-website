@@ -1,35 +1,19 @@
 ---
 import '@/styles/global.css';
-import font from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
+import font from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
 import Footer from '@/components/layout/Footer.astro';
 import Header from '@/components/layout/Header.astro';
+import MenuPanel from '@/components/layout/MenuPanel.astro';
 import { local, site } from '@/data/site';
 
-interface Props {
-  title: string;
-  description: string;
-  overPhoto?: boolean;
-  action?: 'visit' | 'phone';
-  noindex?: boolean;
-}
-const { title, description, overPhoto, action, noindex = false } = Astro.props;
+interface Props { title: string; description: string; surface?: 'photo' | 'white'; invite?: boolean; noindex?: boolean }
+const { title, description, surface = 'photo', invite = true, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const image = new URL(local('/og.jpg'), Astro.site);
 const business = {
-  '@context': 'https://schema.org',
-  '@type': 'GeneralContractor',
-  name: site.legalName,
-  url: new URL(local('/'), Astro.site),
-  image: new URL(local('/og.jpg'), Astro.site),
-  telephone: site.phone.label,
-  email: site.email,
-  foundingDate: site.founded,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: `${site.address.line1}, ${site.address.line2}`,
-    postOfficeBoxNumber: '7391',
-    addressLocality: 'Dar es Salaam',
-    addressCountry: 'TZ',
-  },
+  '@context': 'https://schema.org', '@type': 'GeneralContractor', name: site.legalName,
+  url: new URL(local('/'), Astro.site), image, telephone: site.phones[0], email: site.emails[0], foundingDate: '2021-02',
+  address: { '@type': 'PostalAddress', streetAddress: 'Office 1806 and 1807, 8th Floor, Posta House', postOfficeBoxNumber: '7391', addressLocality: 'Dar es Salaam', addressCountry: 'TZ' },
 };
 ---
 
@@ -47,9 +31,9 @@ const business = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL(local('/og.jpg'), Astro.site)} />
+    <meta property="og:image" content={image} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#1d120c" />
     <link rel="icon" href={local('/favicon.svg')} type="image/svg+xml" />
     <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     <script is:inline>
@@ -69,17 +53,12 @@ const business = {
     <script is:inline type="application/ld+json" set:html={JSON.stringify(business)} />
   </head>
   <body>
-    <a
-      href="#main"
-      class="fixed top-2 left-2 z-[60] -translate-y-20 bg-black px-4 py-3 text-white focus:translate-y-0"
-    >
-      Skip to content
-    </a>
-    <Header {overPhoto} {action} />
-    <main id="main" tabindex="-1" class="outline-none">
-      <slot />
-    </main>
-    <Footer />
+    <a href="#main" class="fixed top-2 left-2 z-[60] -translate-y-20 rounded-full bg-ink px-5 py-3 text-white focus:translate-y-0">Skip to content</a>
+    <Header {surface} />
+    <Header surface="white" bar />
+    <main id="main" tabindex="-1" class="outline-none"><slot /></main>
+    <Footer {invite} />
+    <MenuPanel />
     <script>
       import '@/scripts/main';
     </script>

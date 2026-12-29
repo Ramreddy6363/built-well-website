@@ -1,63 +1,146 @@
 ---
+import { formats } from '@/data/images';
+import { Mail, MapPin, Phone } from '@lucide/astro';
+import { Picture } from 'astro:assets';
+import pool from '@/assets/photos/pool-night.jpg';
+import Button from '@/components/ui/Button.astro';
+import Heading from '@/components/ui/Heading.astro';
 import Logo from '@/components/ui/Logo.astro';
-import { local, nav, site } from '@/data/site';
-const link = 'inline-flex min-h-9 items-center transition-colors hover:text-black';
+import { services } from '@/data/content';
+import shapes from '@/data/shapes.json';
+import { local, nav, site, tel } from '@/data/site';
+import { boxStyle } from '@/data/geometry';
+interface Props { invite?: boolean }
+const { invite = true } = Astro.props;
+const { d, t, m } = shapes.footer;
+const lines = [
+  { icon: Phone, big: true, items: site.phones.map((p) => ({ text: p, href: tel(p) })) },
+  { icon: Mail, items: site.emails.map((e) => ({ text: e, href: `mailto:${e}` })) },
+  { icon: MapPin, office: true, items: [{ text: site.office[1] }, { text: 'Dar es Salaam' }] },
+];
 ---
 
-<footer class="wrap pt-14 pb-10 md:pt-20 lg:pt-14 lg:pb-8">
-  <div class="grid gap-9 md:grid-cols-[1.3fr_1.1fr_1fr] lg:grid-cols-[1.05fr_1fr_1fr_1fr] lg:gap-0">
-    <a
-      href={local('/')}
-      aria-label={`${site.name}, home`}
-      class="justify-self-start md:col-span-full lg:col-span-1"
-    >
-      <Logo class="w-21 md:w-24 lg:w-[6rem]" />
-    </a>
-    <address class="not-italic">
-      <h2 class="pb-1 font-medium">Office</h2>
-      <p class="leading-9 text-grey">
-        {site.address.line1}
-        <br />
-        {site.address.line2}
-        <br />
-        {site.address.line3}
-      </p>
-    </address>
-    <div>
-      <h2 class="pb-1 font-medium">Call or write</h2>
-      <ul class="text-grey">
-        <li>
-          <a class={link} href={site.phone.href}>
-            {site.phone.label}
-          </a>
-        </li>
-        <li>
-          <a class={link} href={site.phoneAlt.href}>
-            {site.phoneAlt.label}
-          </a>
-        </li>
-        <li>
-          <a class={link} href={`mailto:${site.email}`}>
-            {site.email}
-          </a>
-        </li>
-      </ul>
-    </div>
-    <nav aria-label="Footer">
-      <h2 class="pb-1 font-medium">Look around</h2>
-      <ul class="text-grey">
-        {nav.map((n) => (
-          <li>
-            <a class={link} href={n.href} data-astro-prefetch>
-              {n.label}
-            </a>
-          </li>
+<footer>
+  {invite && (
+    <section class="lock" data-lock aria-label="Contact details">
+      <svg width="0" height="0" class="absolute" aria-hidden="true">
+        {Object.entries(shapes.footer).map(([k, f]) => (
+          <>
+            <clipPath id={`fp-${k}`} clipPathUnits="objectBoundingBox"><path transform={`scale(${1 / f.photo.w} ${1 / f.photo.h})`} d={f.photo.path} /></clipPath>
+            <clipPath id={`fc-${k}`} clipPathUnits="objectBoundingBox"><path transform={`scale(${1 / f.panel.w} ${1 / f.panel.h})`} d={f.panel.path} /></clipPath>
+          </>
         ))}
-      </ul>
-    </nav>
-  </div>
-  <div class="type-small flex flex-wrap justify-between gap-x-8 gap-y-1 pt-9 text-grey md:pt-14 lg:pt-12">
-    <p>{site.legalName}, since 2021</p>
-    <p>Reg. {site.registration}</p>
+      </svg>
+      <div class="piece pic" style={boxStyle({ d: [d.photo, d], t: [t.photo, t], m: [m.photo, m] }) + '--clip-d:url(#fp-d);--clip-t:url(#fp-t);--clip-m:url(#fp-m)'}>
+        <div class="over" data-drift><Picture src={pool} alt="A low house lit up beside a pool at night" formats={formats} widths={[480, 800, 1200, 1408]} sizes="(min-width: 70rem) 70vw, (min-width: 40rem) 105vw, 260vw" loading="lazy" /></div>
+      </div>
+      <div class="piece panel" style={boxStyle({ d: [d.panel, d], t: [t.panel, t], m: [m.panel, m] }) + '--clip-d:url(#fc-d);--clip-t:url(#fc-t);--clip-m:url(#fc-m)'}><span class="sheen"></span></div>
+      <Heading lines={['Start', 'Building']} class="start" />
+      <div class="go"><Button href={local('/contact/')} tone="gold">Contact us</Button></div>
+      <div class="details">
+        <p class="call">Call or write to us</p>
+        <ul>
+          {lines.map(({ icon: Icon, items, big, office }) => (
+            <li class:list={[office && 'office']}>
+              <span class="plate"><Icon stroke-width={1.6} aria-hidden="true" /></span>
+              <span class:list={['lines', big && 'big']}>
+                {items.map((x) => ('href' in x ? <a class="link" href={x.href}>{x.text}</a> : <span>{x.text}</span>))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+  <div class="info">
+    <div class="cols">
+      <div class="company">
+        <span class="text-gold-deep"><Logo class="[&_.name-words]:!not-sr-only [&_.name-words]:text-ink" /></span>
+        <p>Civil, MEP and industrial work for homes, offices and factories.</p>
+      </div>
+      <nav aria-label="Footer" class="links">
+        <div><h2>Pages</h2><ul>{nav.map((n) => <li><a class="link" href={n.href}>{n.label}</a></li>)}</ul></div>
+        <div class="wide"><h2>Services</h2><ul>{services.map((s) => <li><a class="link" href={local(`/services/#${s.id}`)}>{s.short}</a></li>)}</ul></div>
+        <div class="where"><h2>Office</h2><address><ul>{site.office.map((l) => <li>{l}</li>)}</ul></address></div>
+      </nav>
+    </div>
+    <div class="legal"><p>{site.legalName} Reg No {site.registration}</p><p class="font-semibold text-ink">Simplifying Technology</p></div>
   </div>
 </footer>
+
+<style>
+  /* Inside the locked pair every size is --s, one design pixel of the current layout, so the pieces always fit */
+  footer { --edge: 0.625rem; padding: 0 var(--edge) var(--edge); display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; container-type: inline-size; max-width: 112rem; margin-inline: auto; }
+  .lock { --s: calc(100cqw / 370); position: relative; height: calc(838 * var(--s)); color: #fff; }
+  .piece { position: absolute; left: var(--x-m); top: var(--y-m); width: var(--w-m); height: var(--h-m); clip-path: var(--clip-m); overflow: hidden; }
+  .panel { background: var(--warm); }
+  .sheen { position: absolute; inset: 0 -30%; background: var(--sheen); translate: calc(var(--mx, 0) * 12%) 0; transition: translate 1.2s var(--out); }
+  .over { position: absolute; inset: -6% 0; }
+  .over :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; }
+  .pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#1d120c80, #1d120c00 60%); }
+  .lock :global(.start) { position: absolute; left: calc(20 * var(--s)); top: calc(16 * var(--s)); font-size: calc(64 * var(--s)); letter-spacing: -0.03em; }
+  .go { position: absolute; right: calc(24 * var(--s)); top: calc(364 * var(--s)); height: calc(56 * var(--s)); display: grid; align-items: center; }
+  .details { position: absolute; left: calc(24 * var(--s)); right: calc(24 * var(--s)); top: calc(484 * var(--s)); height: calc(326 * var(--s)); display: flex; flex-direction: column; justify-content: space-between; }
+  .call { font-size: calc(28 * var(--s)); line-height: 1.1; font-weight: 500; letter-spacing: -0.03em; }
+  .details ul { display: grid; gap: calc(26 * var(--s)); }
+  .details li { display: flex; align-items: center; gap: calc(18 * var(--s)); }
+  .plate { display: grid; place-items: center; flex: none; width: calc(56 * var(--s)); height: calc(56 * var(--s)); border-radius: calc(18 * var(--s)); background: var(--color-gold); color: var(--color-ink); }
+  .plate :global(svg) { width: 43%; height: 43%; }
+  .lines { display: grid; justify-items: start; gap: calc(4 * var(--s)); font-weight: 500; font-size: calc(17 * var(--s)); line-height: 1.3; letter-spacing: -0.02em; }
+  .big { font-size: calc(24 * var(--s)); }
+
+  .info { background: var(--color-mist); border-radius: 1.5rem; padding: 1.5rem; display: grid; gap: 2.5rem; }
+  .cols, .company { display: grid; gap: 1.25rem; }
+  .cols { gap: 2.25rem; }
+  .company p, .info h2, .legal { color: var(--color-grey); }
+  .info h2 { font-size: 0.875rem; font-weight: 500; margin-bottom: 0.625rem; }
+  .links { display: grid; grid-template-columns: 5.25rem 1fr; gap: 2.25rem 1.25rem; font-weight: 500; }
+  .links ul { display: grid; gap: 0.625rem; justify-items: start; }
+  .links address { font-style: normal; }
+  .where { grid-column: 1 / -1; }
+  .legal { display: grid; gap: 0.5rem; font-size: 0.8125rem; }
+  @media (min-width: 40rem) {
+    footer { --edge: 1rem; }
+    .lock { --s: calc(100cqw / 802); height: calc(740 * var(--s)); }
+    .piece { left: var(--x-t); top: var(--y-t); width: var(--w-t); height: var(--h-t); clip-path: var(--clip-t); }
+    .lock :global(.start) { left: calc(32 * var(--s)); top: calc(28 * var(--s)); font-size: calc(76 * var(--s)); }
+    .go { right: calc(30 * var(--s)); top: calc(384 * var(--s)); }
+    .details { left: calc(36 * var(--s)); right: calc(36 * var(--s)); top: calc(508 * var(--s)); height: calc(196 * var(--s)); }
+    .call { font-size: calc(32 * var(--s)); }
+    .details ul { display: flex; gap: calc(56 * var(--s)); }
+    .office { display: none !important; }
+    .lines { font-size: calc(19 * var(--s)); }
+    .big { font-size: calc(26 * var(--s)); }
+    .info { border-radius: 1.75rem; padding: 2.25rem 2.25rem 2rem; gap: 3.5rem; }
+    .cols { gap: 2.75rem; }
+    .company { grid-template-columns: auto 21.25rem; gap: 3rem; align-items: center; justify-content: start; }
+    .links { grid-template-columns: 7.5rem 1fr 13.125rem; gap: 2rem; }
+    .where { grid-column: auto; }
+    .legal { display: flex; justify-content: space-between; font-size: 0.875rem; }
+  }
+  @media (min-width: 70rem) {
+    footer { --edge: 1.5rem; }
+    .lock { --s: calc(100cqw / 1392); height: calc(500 * var(--s)); }
+    .piece { left: var(--x-d); top: var(--y-d); width: var(--w-d); height: var(--h-d); clip-path: var(--clip-d); }
+    .over :global(img) { object-position: 50% 50%; }
+    .lock :global(.start) { left: calc(44 * var(--s)); top: calc(40 * var(--s)); font-size: calc(92 * var(--s)); }
+    .go { right: auto; left: calc(738 * var(--s)); top: calc(424 * var(--s)); }
+    .details { left: calc(992 * var(--s)); right: calc(32 * var(--s)); top: calc(38 * var(--s)); height: calc(424 * var(--s)); }
+    .call { font-size: calc(34 * var(--s)); }
+    .details ul { display: grid; gap: calc(30 * var(--s)); }
+    .office { display: flex !important; }
+    .big { font-size: calc(27 * var(--s)); }
+    .info { border-radius: 2rem; padding: 3rem 3rem 2rem; gap: 4.5rem; }
+    .cols { display: flex; justify-content: space-between; gap: 3rem; }
+    .company { grid-template-columns: 17.5rem; gap: 1.25rem; align-content: start; }
+    .links { grid-template-columns: 6.875rem 15.625rem 13.125rem; gap: 4rem; }
+  }
+
+  /* The photo and the panel slide in and lock together */
+  :global(.motion) .lock:not(.in) .pic { translate: -9% 0; opacity: 0; }
+  :global(.motion) .lock:not(.in) .panel { translate: 9% 0; opacity: 0; }
+  :global(.motion) .lock .piece { transition: translate 1.2s var(--out), opacity 0.6s; }
+  :global(.motion) .lock:not(.in) :is(.details, .go) { opacity: 0; translate: 0 1rem; }
+  :global(.motion) .lock.in :is(.details, .go) { transition: opacity 0.7s 0.45s, translate 0.9s 0.45s var(--out); }
+  :global(.motion) .lock.in .plate { animation: pop 0.6s 0.6s var(--out) backwards; }
+</style>

@@ -1,0 +1,6 @@
+---
+interface Props { text: string; as?: 'h2' | 'p' }
+const { text, as: Tag = 'h2' } = Astro.props;
+---
+
+<Tag class="flex items-center gap-3 self-start text-[1.0625rem] leading-tight font-semibold"><i class="dot !h-[9px] !w-[9px] !bg-ink"></i>{text}</Tag>

@@ -1,0 +1,21 @@
+---
+import { nav } from '@/data/site';
+const here = Astro.url.pathname;
+const isHere = (href: string) => (href === nav[0].href ? here === href : here.startsWith(href));
+---
+
+<ul class="flex items-center gap-9">
+  {nav.map((item) => (
+    <li>
+      <a href={item.href} class="item" aria-current={isHere(item.href) ? 'page' : undefined}><i class="dot"></i>{item.label}</a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .item { position: relative; display: flex; align-items: center; min-height: 2.75rem; font-weight: 600; font-size: 1rem; }
+  .item .dot { width: 0; opacity: 0; scale: 0; transition: width 0.35s var(--out), margin 0.35s var(--out), scale 0.35s var(--out), opacity 0.2s; }
+  .item[aria-current] .dot { width: 7px; margin-right: 8px; opacity: 1; scale: 1; }
+  .item::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0.45rem; height: 2px; border-radius: 2px; background: var(--color-gold); scale: 0 1; transform-origin: right; transition: scale 0.45s var(--out); }
+  @media (hover: hover) { .item:not([aria-current]):hover::after { scale: 1 1; transform-origin: left; } }
+</style>

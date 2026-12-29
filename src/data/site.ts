@@ -1,24 +1,21 @@
 export const site = {
   name: 'Built Well Construction',
-  legalName: 'Built Well Construction Company Limited',
-  founded: '2021-02',
+  legalName: 'Built Well Construction Co. Ltd.',
   registration: 'B6/1463/10/2021',
-  phone: { label: '+255 718 302 001', href: 'tel:+255718302001' },
-  phoneAlt: { label: '+255 765 391 550', href: 'tel:+255765391550' },
-  email: 'engineer@bwccl.co.tz',
-  jobsEmail: 'director@bwccl.co.tz',
-  address: {
-    line1: '1819, 8th Floor, Posta House',
-    line2: 'Ghana / Ohio Avenue',
-    line3: 'P.O. Box 7391, Dar es Salaam',
-  },
+  phones: ['+255 684 927 448', '+255 765 391 550'],
+  emails: ['engineer@bwccl.co.tz', 'director@bwccl.co.tz'],
+  office: ['Office 1806 and 1807', '8th Floor, Posta House', 'P.O. Box 7391', 'Dar es Salaam, Tanzania'],
 } as const;
 
-/** A path on this site, wherever the site is hosted: '/visit/' or '/built-well-website/visit/'. */
+export const tel = (phone: string) => `tel:${phone.replaceAll(' ', '')}`;
+
+/** A path on this site, wherever the site is hosted: '/about/' or '/built-well-website/about/'. */
 export const local = (path: string) => import.meta.env.BASE_URL.replace(/\/$/, '') + path;
 
 export const nav = [
-  { label: 'Homes', href: local('/homes/') },
-  { label: 'Factories', href: local('/factories/') },
+  { label: 'Home', href: local('/') },
+  { label: 'Services', href: local('/services/') },
+  { label: 'Portfolio', href: local('/portfolio/') },
   { label: 'About', href: local('/about/') },
-] as const;
+  { label: 'Contact', href: local('/contact/') },
+];

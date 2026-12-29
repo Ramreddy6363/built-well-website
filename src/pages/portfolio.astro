@@ -1,0 +1,154 @@
+---
+import dusk from '@/assets/photos/house-dusk.jpg';
+import kitchen from '@/assets/photos/kitchen.jpg';
+import front from '@/assets/photos/mezzanine-front.jpg';
+import Button from '@/components/ui/Button.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Ink from '@/components/ui/Ink.astro';
+import JobCard from '@/components/ui/JobCard.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import Photo from '@/components/ui/Photo.astro';
+import { jobs } from '@/data/content';
+import { local } from '@/data/site';
+import Base from '@/layouts/Base.astro';
+const count = (kind: string) => jobs.filter((j) => j.kind === kind).length;
+const filters = [
+  { id: 'all', name: 'All work', short: 'All', n: jobs.length },
+  { id: 'kitchens', name: 'Kitchens', short: 'Kitchens', n: count('kitchens') },
+  { id: 'houses', name: 'Whole houses', short: 'Houses', n: count('houses') },
+  { id: 'offices', name: 'Offices', short: 'Offices', n: count('offices') },
+];
+const details = [
+  { name: '5,000 sq ft mezzanine, turned into offices', photo: front, alt: 'Glass-fronted offices on a steel mezzanine inside an industrial building', text: 'Built in an industrial building, to a strict soundproof specification and a tight programme, with an extensive warranty on the finished work.', service: 'civil' },
+  { name: 'A kitchen, four weeks from demolition', photo: kitchen, alt: 'A white kitchen behind a dark dining table', text: 'A home in Dar es Salaam in 2021. We ran every subcontractor, and the owners say it went off like clockwork.', service: 'renovation' },
+];
+---
+
+<Base title="Portfolio, Built Well Construction" description="Kitchens, whole houses and offices built and renovated in Tanzania, in our clients’ own words.">
+  <PageHero photo={dusk} alt="A long, low house with a pool under a red evening sky" lines={['Our', 'Portfolio']} note="Kitchens, whole houses and offices, in our clients’ own words." />
+  <section class="wrap section" aria-label="Our work">
+    <div class="bar" data-group>
+      <h2>Six jobs, from one kitchen to a whole office floor.</h2>
+      <div class="filters" role="group" aria-label="Show" id="filters">
+        {filters.map((f, i) => <button type="button" data-kind={f.id} aria-pressed={i === 0 ? 'true' : 'false'}><span class="long">{f.name}, {f.n}</span><span class="brief" aria-hidden="true">{f.short}, {f.n}</span></button>)}
+      </div>
+    </div>
+    <div class="grid" id="jobs" data-shown="6">
+      {jobs.map((job, i) => (
+        <div class="cell" data-kind={job.kind} style={`--vt:job-${job.id}`}>
+          <JobCard {job} delay={i % 2 ? 0.12 : 0} sizes="(min-width: 70rem) 84vw, (min-width: 40rem) 110vw, 145vw" />
+        </div>
+      ))}
+    </div>
+    <p class="sr-only" role="status" id="shown"></p>
+  </section>
+  <section class="wrap detail">
+    <div class="detail-head" data-seen><Heading lines={['In', 'Detail']} /><p class="copy">Two of the jobs above, and what made them hard.</p></div>
+    <div class="list">
+      {details.map((d) => (
+        <article>
+          <Photo src={d.photo} alt={d.alt} sizes="(min-width: 70rem) 66vw, (min-width: 40rem) 86vw, 145vw" class="detail-photo" />
+          <div class="words" data-group><h3>{d.name}</h3><p>{d.text}</p><div><Button href={local(`/contact/?service=${d.service}`)} class="head-btn">Ask for one like it</Button></div></div>
+        </article>
+      ))}
+    </div>
+    <blockquote>
+      <Ink text="“Never have I seen more precise, beautifully crafted tile work anywhere.”" class="big" />
+      <p>Mr. Amit, kitchen and tile work</p>
+    </blockquote>
+  </section>
+</Base>
+
+<script>
+  /* Filter in place: cards that stay glide to their new spot (View Transitions), the rest fade. */
+  const grid = document.getElementById('jobs')!;
+  const cells = [...grid.querySelectorAll<HTMLElement>('.cell')];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('#filters button')];
+  const status = document.getElementById('shown')!;
+  const root = document.documentElement;
+  function apply(kind: string) {
+    let shown = 0;
+    for (const cell of cells) {
+      cell.hidden = kind !== 'all' && cell.dataset.kind !== kind;
+      if (!cell.hidden) { shown++; cell.querySelector('.photo')!.classList.add('in', 'now'); }
+    }
+    grid.dataset.shown = String(shown);
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
+    status.textContent = `${shown} ${shown === 1 ? 'job' : 'jobs'} shown`;
+  }
+  async function filter(kind: string) {
+    if (!document.startViewTransition || !root.classList.contains('motion')) return apply(kind);
+    root.classList.add('filtering');
+    const t = document.startViewTransition(() => apply(kind));
+    await t.finished.catch(() => {});
+    root.classList.remove('filtering');
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => b.getAttribute('aria-pressed') === 'false' && filter(b.dataset.kind!)));
+</script>
+
+<style>
+  .bar { display: grid; gap: 1.5rem; margin-bottom: 2rem; }
+  .bar h2 { font-size: 2rem; line-height: 1.1; font-weight: 500; letter-spacing: -0.03em; }
+  .filters { display: flex; padding: 4px; border-radius: 99rem; background: var(--color-mist); height: 3rem; }
+  .filters button { flex: 1 1 auto; border-radius: 99rem; font-size: 0.875rem; font-weight: 600; white-space: nowrap; padding-inline: 0.5rem; transition: background 0.35s, color 0.35s; }
+  .filters [aria-pressed='true'] { background: var(--color-ink); color: #fff; }
+  .long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.25rem 0.875rem; }
+  .cell { --job-h: 13.75rem; --job: 1.125rem; }
+  .cell:nth-child(3n + 1), .grid:not([data-shown='6']) .cell { grid-column: 1 / -1; --job-h: 17.5rem; --job: 1.5rem; }
+  :global(.filtering) .cell { view-transition-name: var(--vt); }
+  .detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack); padding-block: var(--section); }
+  .detail-head { display: grid; gap: 1.25rem; }
+  .list { display: grid; gap: 3rem; }
+  article { display: grid; gap: 1.25rem; }
+  article :global(.detail-photo) { height: 17.5rem; }
+  .words { display: grid; gap: 1rem; }
+  .words h3 { font-size: 1.75rem; line-height: 1.1; font-weight: 500; letter-spacing: -0.032em; text-wrap: balance; }
+  .words p { color: var(--color-grey); font-size: 1.0625rem; line-height: 1.47; }
+  blockquote { display: grid; gap: 1.75rem; padding-top: 1rem; color: var(--color-grey); }
+  blockquote :global(.big) { font-size: 2.75rem; line-height: 1.08; font-weight: 500; letter-spacing: -0.028em; color: var(--color-ink); }
+  @media (min-width: 40rem) {
+    .bar { margin-bottom: 2.75rem; gap: 2rem; }
+    .bar h2 { font-size: 2.75rem; line-height: 1.09; max-width: 38.75rem; }
+    .filters { height: 3.5rem; }
+    .filters button { flex: 1; font-size: 1rem; }
+    .long { position: static; width: auto; height: auto; clip-path: none; }
+    .brief { display: none; }
+    .grid { gap: 3.5rem 1.5rem; }
+    .cell { --job-h: 25rem; --job: 1.5rem; }
+    .cell:nth-child(3n + 1), .grid:not([data-shown='6']) .cell { --job-h: 28.75rem; --job: 1.875rem; }
+    .grid[data-shown='2'] .cell { grid-column: auto; --job-h: 25rem; --job: 1.5rem; }
+    .detail-head { grid-template-columns: 25.25rem 1fr; gap: 2rem; align-items: end; }
+    .list { gap: 4rem; }
+    article { grid-template-columns: 25rem 1fr; gap: 2.25rem; align-items: center; }
+    article:nth-child(even) { grid-template-columns: 1fr 25rem; }
+    article:nth-child(even) .words { order: -1; }
+    article :global(.detail-photo) { height: 22.5rem; }
+    .words h3 { font-size: 1.875rem; }
+    blockquote { padding-top: 2rem; }
+    blockquote :global(.big) { font-size: 3.5rem; }
+  }
+  @media (min-width: 70rem) {
+    .bar { grid-template-columns: 1fr auto; align-items: center; gap: 1.5rem; margin-bottom: 3.5rem; }
+    .bar h2 { font-size: 2.125rem; line-height: 1.2; letter-spacing: -0.015em; max-width: 30rem; }
+    .filters { background: none; padding: 0; gap: 0.75rem; height: 2.75rem; }
+    .filters button { font-size: 0.9375rem; padding-inline: 1.375rem; border: 1.5px solid var(--color-ink); }
+    .grid { grid-template-columns: repeat(6, 1fr); gap: 4.5rem 2rem; }
+    .grid .cell { --job-h: 37.5rem !important; --job: 1.875rem !important; --place: 1rem; grid-column: span 2; }
+    .grid[data-shown='6'] .cell:is(:nth-child(1), :nth-child(4)) { grid-column: span 4; }
+    .grid[data-shown='6'] .cell:nth-child(n + 5), .grid[data-shown='2'] .cell { grid-column: span 3 !important; }
+    .grid[data-shown='3'] .cell { grid-column: span 2; }
+    .grid[data-shown='1'] .cell { grid-column: 1 / -1; }
+    .detail-head { grid-template-columns: 48rem 1fr; }
+    .list { gap: 6rem; }
+    article, article:nth-child(even) { grid-template-columns: 46rem 1fr; gap: 4rem; }
+    article:nth-child(even) { grid-template-columns: 1fr 46rem; }
+    article :global(.detail-photo) { height: 30rem; }
+    .words { gap: 1.5rem; }
+    .words h3 { font-size: 2.75rem; line-height: 1.09; letter-spacing: -0.025em; }
+    .words p { font-size: 1.25rem; line-height: 1.45; }
+    blockquote { padding-top: 3.5rem; }
+    blockquote :global(.big) { font-size: 4.25rem; }
+  }
+  @media (hover: hover) { .filters button:hover:not([aria-pressed='true']) { background: #1d120c14; } }
+</style>

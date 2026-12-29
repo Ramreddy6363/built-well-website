@@ -1,28 +1,34 @@
-# Built Well Construction website
+# Built Well website
 
-Astro 7 (static), Tailwind CSS 4, Motion, Lenis. Needs Node 24 (`nvm use`).
+Astro, Tailwind CSS v4 and Motion. Every page is plain HTML with a little script on top.
 
-```
+```sh
 npm install
-npm run dev      # http://localhost:4321
-npm run build    # type check + build to dist/
-npm run preview
+npm run dev       # work on it, http://localhost:4321
+npm run build     # type check, then write the site to dist/
+npm run preview   # look at the built site
 ```
-
-Every push to `main` deploys to GitHub Pages (`.github/workflows/deploy.yml`). Links to pages and public files go through `local()` in `src/data/site.ts`, so they work under a sub-path.
-
-## Before going live
-- `PUBLIC_FORM_ENDPOINT`: URL that accepts the visit form (see `.env.example`). Without it the form opens a ready-written email. The service must check file types, sizes and spam itself.
-- `site` in `astro.config.mjs` and `public/robots.txt`: assumed to be `https://bwccl.co.tz`.
 
 ## Where things are
-- `src/styles/tokens.css`: design tokens, one block each for phone, tablet (768) and desktop (1120). See them live at `/design-system/`.
-- Desktop sizes use `--u`, which follows window width and height, so each section fits one window (`--screen`).
-- `src/styles/global.css`: Tailwind theme and type styles. `motion.css`: every hidden-until-animated state.
-- `src/data/site.ts`: phones, emails, address, navigation. `scenes.ts`: the drawing + photo pairs and their stairs.
-- `src/components/ui`, `layout`, `scenes`: shared parts. `sections/<page>`: one file per section.
-- `src/scripts/anim`: one file per effect, loaded only by pages that use it.
 
-## Motion rules
-- `html.motion` is set only when scripts run and reduced motion is off. Without it, pages show the finished design.
-- A new drawing + photo pair needs the same crop in both files, then an entry in `scenes.ts`.
+| Change | File |
+| --- | --- |
+| Phones, emails, office, menu | `src/data/site.ts` |
+| Services, jobs, client words | `src/data/content.ts` |
+| Photos | `src/assets/photos/` (keep the file name to swap one) |
+| Colours, type sizes, spacing | top of `src/styles/global.css` |
+| Shared motion | `src/styles/motion.css` and `src/scripts/main.ts` |
+| Interlocking shapes, drawings, map | `src/data/*.json`, exported from the design |
+
+Sizes are in rem. On desktop the root size follows the window, so the layout keeps the design's proportions.
+All hidden-until-seen styles apply only under `html.motion`, so the pages are complete without scripts or with reduced motion.
+
+## Contact form
+
+Set `PUBLIC_FORM_ENDPOINT` to any form service that accepts a POST. A sent request then opens `/contact/sent/`.
+Without it, the form opens a ready-written email and tells the visitor to press send there.
+
+## Publishing
+
+`.github/workflows/deploy.yml` publishes to GitHub Pages on every push to `main`.
+Repository variables: `SITE_URL`, `BASE_PATH`, `PUBLIC_FORM_ENDPOINT`.

@@ -1,0 +1,25 @@
+---
+import type { jobs } from '@/data/content';
+import Photo from './Photo.astro';
+interface Props { job: (typeof jobs)[number]; sizes: string; class?: string; delay?: number; as?: 'h2' | 'h3' }
+const { job, sizes, class: className, delay = 0, as: Tag = 'h3' } = Astro.props;
+---
+
+<article class:list={['job', className]}>
+  <Photo src={job.photo} alt={job.alt} {sizes} {delay} notched="tight" class="job-photo" />
+  <p class="place"><i class="dot"></i>{job.place}</p>
+  <Tag class="job-name">{job.name}</Tag>
+</article>
+
+<style>
+  .job { display: grid; align-content: start; gap: 0.75rem; }
+  .place { display: flex; align-items: center; gap: 0.625rem; margin-top: 0.5rem; color: var(--color-grey); font-weight: 500; font-size: var(--place, 0.875rem); line-height: 1.42; }
+  .job-name { font-size: var(--job, var(--type-name)); line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
+  .job :global(.drift) { scale: 1; transition: scale 1.1s var(--out); }
+  @media (hover: hover) {
+    .job:hover :global(.drift) { scale: 1.05; }
+    .job:hover .dot { scale: 1.7; }
+  }
+  .dot { transition: scale 0.5s var(--out); }
+  .job :global(.job-photo) { height: var(--job-h, 20.625rem); }
+</style>

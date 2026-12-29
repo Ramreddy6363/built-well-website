@@ -1,0 +1,25 @@
+---
+/** The white tab cut into the edge of a photo. Shoulders keep their curve, the middle stretches. */
+interface Props { at: 'top' | 'bottom'; kind?: 'page' | 'photo'; class?: string }
+const { at, kind = 'photo', class: className } = Astro.props;
+---
+
+<div class:list={['notch', at, kind, className]} aria-hidden="true">
+  <svg viewBox="0 0 123 64" preserveAspectRatio="none"><path d="M0 0c60 0 50.4 64 120 64h3v-64z"></path></svg>
+  <i></i>
+  <svg viewBox="0 0 123 64" preserveAspectRatio="none" class="right"><path d="M0 0c60 0 50.4 64 120 64h3v-64z"></path></svg>
+</div>
+
+<style>
+  .notch { position: absolute; z-index: 2; left: 0; right: 0; margin-inline: auto; display: flex; color: var(--notch, #fff); pointer-events: none; }
+  .top { top: -1px; transform-origin: top; }
+  .bottom { bottom: -1px; transform-origin: bottom; }
+  .page { width: var(--notch-w); height: var(--notch-h); --s: var(--notch-s); }
+  .photo { width: calc(100% - 6rem); height: 0.8rem; --s: 2.95rem; }
+  svg { width: var(--s); height: 100%; fill: currentColor; flex: none; }
+  .right { transform: scaleX(-1); }
+  .bottom svg { transform: scaleY(-1); }
+  .bottom .right { transform: scale(-1, -1); }
+  i { flex: 1; background: currentColor; margin-inline: -1px; }
+  @media (max-width: 39.99rem) { .photo.tight { width: calc(100% - 2rem); --s: 2rem; } }
+</style>

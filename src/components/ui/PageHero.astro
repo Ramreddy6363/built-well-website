@@ -1,0 +1,45 @@
+---
+import { Picture } from 'astro:assets';
+import { formats } from '@/data/images';
+import Heading from './Heading.astro';
+import Notch from './Notch.astro';
+/** Opening of every inner page: photo, page name, one line. */
+interface Props { photo: ImageMetadata; alt: string; lines: string[]; note: string; at?: string; atTablet?: string; atMobile?: string; deep?: boolean }
+const { photo, alt, lines, note, at = '50% 50%', atTablet = at, atMobile = atTablet, deep = false } = Astro.props;
+---
+
+<section class:list={['page-hero', deep && 'deep']} style={`--at-d:${at};--at-t:${atTablet};--at-m:${atMobile}`}>
+  <div class="shot"><Picture src={photo} {alt} {formats} widths={[640, 960, 1376, 1920, 2400].filter((w) => w <= photo.width)} sizes="(max-aspect-ratio: 16/9) 150vh, 100vw" quality={74} loading="eager" fetchpriority="high" /></div>
+  <div class="shade"></div>
+  <div class="wrap words">
+    <Heading as="h1" size="display" {lines} />
+    <p class="note">{note}</p>
+  </div>
+  <Notch at="bottom" kind="page" class="foot-notch" />
+</section>
+
+<style>
+  .page-hero { position: relative; height: max(36rem, 100svh); overflow: hidden; background: var(--color-ink); color: #fff; --a: #1d120ceb; --b: #1d120c99 40%; --c: #1d120c33 70%; --d: #1d120cb3; }
+  .deep { --a: #1d120cf2; --b: #1d120c99 42%; --c: #1d120c26 75%; --d: #1d120c66; }
+  .shot, .shade { position: absolute; inset: 0; overflow: hidden; }
+  .shot :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: var(--at-m); }
+  .shade { background: linear-gradient(0deg, var(--a), var(--b), var(--c), var(--d)); }
+  .words { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 1.25rem; padding-bottom: 5.6rem; }
+  .note { width: 18.75rem; min-height: 3rem; font-size: 1.0625rem; line-height: 1.47; font-weight: 600; }
+  @media (min-width: 40rem) {
+    .page-hero { height: max(40rem, 100svh); }
+    .shot :global(img) { object-position: var(--at-t); }
+    .words { display: grid; grid-template-columns: 1fr 15rem; align-items: end; justify-content: stretch; align-content: end; padding-bottom: 4.7rem; }
+    .note { width: auto; font-size: 1.25rem; line-height: 1.45; margin-bottom: -0.2rem; }
+  }
+  @media (min-width: 70rem) {
+    .page-hero { height: max(34rem, 100svh); }
+    .shot :global(img) { object-position: var(--at-d); }
+    .words { grid-template-columns: 1fr 18.75rem; padding-bottom: 5.4rem; }
+    .note { margin-bottom: 1.8rem; }
+  }
+  :global(.motion) .shot { animation: skyline 1.2s 0.1s backwards; }
+  :global(.motion) .shot :global(img) { animation: settle 2.6s var(--out) backwards; }
+  :global(.motion) .note { animation: fade-up 0.9s 0.75s var(--out) backwards; }
+  :global(.motion) .page-hero :global(.foot-notch) { animation: open-y 0.8s 0.7s var(--out) backwards; }
+</style>

@@ -1,37 +1,47 @@
 ---
+import Clients from '@/components/home/Clients.astro';
+import Facts from '@/components/home/Facts.astro';
+import Hero from '@/components/home/Hero.astro';
+import ServiceLock from '@/components/home/ServiceLock.astro';
+import WhatWeBuild from '@/components/home/WhatWeBuild.astro';
+import Button from '@/components/ui/Button.astro';
+import Heading from '@/components/ui/Heading.astro';
+import JobCard from '@/components/ui/JobCard.astro';
+import Statement from '@/components/ui/Statement.astro';
+import { jobs } from '@/data/content';
+import { local } from '@/data/site';
 import Base from '@/layouts/Base.astro';
-import Hero from '@/components/sections/Hero.astro';
-import BringTheDrawing from '@/components/sections/home/BringTheDrawing.astro';
-import Clients from '@/components/sections/home/Clients.astro';
-import FactoryTeaser from '@/components/sections/home/FactoryTeaser.astro';
-import KitchenCalendar from '@/components/sections/home/KitchenCalendar.astro';
-import PlotToPorch from '@/components/sections/home/PlotToPorch.astro';
-import { scenes } from '@/data/scenes';
+const recent = ['kitchen', 'mezzanine', 'whole-house'].map((id) => jobs.find((j) => j.id === id)!);
 ---
 
-<Base
-  overPhoto
-  title="Built Well Construction | Homes and renovations in Dar es Salaam"
-  description="New homes, renovations and factory services in Dar es Salaam. You draw it, we build it, from the first line to the last light switch."
->
-  <Hero
-    scene={scenes.home}
-    lines={['You draw it.', 'We build it.']}
-    intro="New homes and renovations in Dar es Salaam, from the first line to the last light switch."
-  >
-    <figure
-      slot="foot"
-      class="wrap z-10 pt-6 lg:absolute lg:bottom-[calc(3*var(--u))] lg:pt-0"
-      data-reveal="fade"
-      style="--i:6"
-    >
-      <blockquote class="font-medium">“…this project went off like clockwork.”</blockquote>
-      <figcaption class="type-small text-grey">Homeowner, Dar es Salaam. Kitchen, 2021</figcaption>
-    </figure>
-  </Hero>
-  <PlotToPorch />
-  <KitchenCalendar />
-  <FactoryTeaser />
+<Base title="Built Well Construction, builders in Dar es Salaam" description="Civil, MEP and industrial work for homes, offices and factories in Tanzania. One team for the structure, the services inside it and the upkeep after.">
+  <Hero />
+  <section class="wrap section stack" aria-label="About us">
+    <Statement label="About us" text="We build new homes, renovate old ones and keep factories running. One team answers for the structure, the services inside it and the upkeep after." />
+    <Facts />
+  </section>
+  <section class="wrap section stack">
+    <div class="head" data-seen>
+      <Heading lines={['Recent', 'Work']} />
+      <p class="copy">A kitchen finished inside four weeks, offices built above a factory floor, and a home that grew by 2,500 sq ft.</p>
+      <Button href={local('/portfolio/')} class="head-btn">All work</Button>
+    </div>
+    <div class="cards">{recent.map((job, i) => <JobCard {job} delay={i * 0.12} sizes="(min-width: 70rem) 60vw, (min-width: 40rem) 70vw, 165vw" />)}</div>
+  </section>
+  <section class="wrap section stack">
+    <div class="head" data-seen>
+      <Heading lines={['Our', 'Services']} />
+      <p class="copy">Five trades under one roof, from the first drawing to the generator behind the building.</p>
+      <Button href={local('/services/')} class="head-btn">All services</Button>
+    </div>
+    <div class="[container-type:inline-size]"><ServiceLock /></div>
+  </section>
+  <WhatWeBuild />
   <Clients />
-  <BringTheDrawing />
 </Base>
+
+<style>
+  .cards { display: grid; gap: 2rem; }
+  @media (min-width: 40rem) { .cards { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; --job-h: 18.125rem; } }
+  @media (min-width: 70rem) { .cards { gap: 2rem; --job-h: 28.75rem; } }
+</style>

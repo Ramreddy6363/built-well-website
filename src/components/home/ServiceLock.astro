@@ -1,0 +1,78 @@
+---
+import { formats } from '@/data/images';
+import { Picture } from 'astro:assets';
+import Button from '@/components/ui/Button.astro';
+import TradeIcon from '@/components/ui/TradeIcon.astro';
+import { services } from '@/data/content';
+import { boxStyle } from '@/data/geometry';
+import shapes from '@/data/shapes.json';
+import { local } from '@/data/site';
+/* Five photos cut to interlock. Shapes and positions come from the design, one set per layout. */
+const { d, t, m } = shapes.services;
+type Key = keyof typeof d.cards;
+const from: Record<Key, string> = { civil: '-14% 0', mep: '0 -16%', industrial: '14% 0', renovation: '0 16%', facilities: '-14% 8%', ask: '14% 10%' };
+const inner = (key: Key) =>
+  (['d', 't', 'm'] as const).map((k) => {
+    const c = shapes.services[k].cards[key], p = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
+    const icon = c.icon ? `--ix-${k}:${p(c.icon[0], c.w)};--iy-${k}:${p(c.icon[1], c.h)};` : '';
+    return `${icon}--tl-${k}:${p(c.text[0], c.w)};--tr-${k}:${p(c.w - c.text[0] - c.text[2], c.w)};--tb-${k}:${p(c.h - c.text[1] - c.text[3], c.h)};--clip-${k}:url(#sv-${key}-${k});`;
+  }).join('');
+const style = (key: Key) => boxStyle({ d: [d.cards[key], d], t: [t.cards[key], t], m: [m.cards[key], m] }) + inner(key) + `--from:${from[key]};`;
+---
+
+<div class="lockup" data-seen>
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    {(['d', 't', 'm'] as const).map((k) => Object.entries(shapes.services[k].cards).map(([key, c]) => (
+      <clipPath id={`sv-${key}-${k}`} clipPathUnits="objectBoundingBox"><path transform={`scale(${1 / c.w} ${1 / c.h})`} d={c.path} /></clipPath>
+    )))}
+  </svg>
+  {services.map((s, i) => (
+    <a href={local(`/services/#${s.id}`)} class:list={['card', s.id]} style={style(s.id) + `--i:${i}`}>
+      <div class="pic"><Picture src={s.photo} alt="" formats={formats} widths={[640, 960, 1280, s.photo.width]} sizes="(min-width: 70rem) 77vw, (min-width: 40rem) 110vw, 230vw" loading="lazy" /></div>
+      <div class="shade"></div>
+      <span class="plate"><TradeIcon trade={s.id} class="h-[62.5%] w-[62.5%]" /></span>
+      <div class="text"><h3>{s.name}</h3><p>{s.detail}</p></div>
+    </a>
+  ))}
+  <div class="card ask" style={style('ask') + '--i:5'}>
+    <div class="text"><h3>Not sure which one you need?</h3><Button href={local('/contact/')} tone="photo">Contact us</Button></div>
+  </div>
+</div>
+
+<style>
+  .lockup { --s: calc(100cqw / 350); position: relative; aspect-ratio: 350 / 2070; color: #fff; }
+  .card { position: absolute; display: block; left: var(--x-m); top: var(--y-m); width: var(--w-m); height: var(--h-m); clip-path: var(--clip-m); }
+  .ask { background: var(--color-walnut); }
+  .pic, .shade { position: absolute; inset: 0; }
+  .pic { background: var(--color-walnut); }
+  .pic :global(img) { width: 100%; height: 100%; object-fit: cover; transition: scale 1.2s var(--out); }
+  .shade { background: linear-gradient(0deg, #1d120cf2, #1d120cbf 28%, #1d120c00 68%); }
+  .plate { position: absolute; left: var(--ix-m); top: var(--iy-m); display: grid; place-items: center; width: calc(64 * var(--s)); height: calc(64 * var(--s)); border-radius: calc(18 * var(--s)); background: #fff; }
+  .text { position: absolute; left: var(--tl-m); right: var(--tr-m); bottom: var(--tb-m); display: grid; gap: 0.5rem; justify-items: start; font-size: 1rem; line-height: 1.4; }
+  h3 { font-size: 1.5625rem; line-height: 1.12; font-weight: 500; letter-spacing: -0.03em; }
+  .civil h3 { font-size: 1.875rem; }
+  .ask .text { gap: 1.25rem; }
+  @media (min-width: 40rem) {
+    .lockup { --s: calc(100cqw / 738); aspect-ratio: 738 / 1064; }
+    .card { left: var(--x-t); top: var(--y-t); width: var(--w-t); height: var(--h-t); clip-path: var(--clip-t); }
+    .plate { left: var(--ix-t); top: var(--iy-t); }
+    .text { left: var(--tl-t); right: var(--tr-t); bottom: var(--tb-t); font-size: 1.0625rem; }
+    .civil h3 { font-size: 2.25rem; }
+  }
+  @media (min-width: 70rem) {
+    .lockup { --s: calc(100cqw / 1280); aspect-ratio: 1280 / 1000; }
+    .card { left: var(--x-d); top: var(--y-d); width: var(--w-d); height: var(--h-d); clip-path: var(--clip-d); }
+    .plate { left: var(--ix-d); top: var(--iy-d); }
+    .text { left: var(--tl-d); right: var(--tr-d); bottom: var(--tb-d); }
+    h3 { font-size: 1.75rem; }
+    .civil h3 { font-size: 2.5rem; }
+  }
+  @media (hover: hover) { .card:hover .pic :global(img) { scale: 1.07; } }
+  .card:focus-visible .shade { box-shadow: inset 0 0 0 5px var(--color-gold); }
+
+  /* The pieces come in from their own side and close the gap */
+  :global(.motion) .lockup:not(.in) .card { translate: var(--from); opacity: 0; }
+  :global(.motion) .lockup.in .card { transition: translate 1.25s calc(var(--i) * 0.07s) var(--out), opacity 0.5s calc(var(--i) * 0.07s); }
+  :global(.motion) .lockup.in .plate { animation: pop 0.6s calc(0.45s + var(--i) * 0.07s) var(--out) backwards; }
+  @media (max-width: 39.99rem) { :global(.motion) .lockup:not(.in) .card { translate: 0 4rem; } }
+</style>

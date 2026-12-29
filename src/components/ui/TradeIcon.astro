@@ -1,0 +1,25 @@
+---
+import shapes from '@/data/shapes.json';
+import type { Trade } from '@/data/content';
+/** Two-tone trade symbol. The gold part is a piece of its own, so it can drop into place. */
+interface Props { trade: Trade; class?: string }
+const { trade, class: className } = Astro.props;
+const { d, split } = shapes.icons[trade];
+const id = `ti-${trade}-${Math.random().toString(36).slice(2, 7)}`;
+---
+
+<svg viewBox="0 0 64 64" class:list={['trade', className]} aria-hidden="true">
+  <defs>
+    <clipPath id={`${id}a`}><rect width="64" height={split} /></clipPath>
+    <clipPath id={`${id}b`}><rect y={split} width="64" height={64 - split} /></clipPath>
+  </defs>
+  <g class="cap"><path clip-path={`url(#${id}a)`} {d} fill-rule="evenodd" fill="#d9a02b"></path></g>
+  <path clip-path={`url(#${id}b)`} {d} fill-rule="evenodd" fill="#1d120c"></path>
+</svg>
+
+<style>
+  .trade { overflow: visible; }
+  .cap { transition: translate 0.5s var(--out); }
+  @media (hover: hover) { :global(a:hover) .cap, :global(label:hover) .cap, .trade:hover .cap { translate: 0 -5px; } }
+  :global(.motion .in) .cap { animation: drop-in 0.75s calc(0.25s + var(--i, 0) * 0.09s) cubic-bezier(0.34, 1.4, 0.64, 1) backwards; }
+</style>

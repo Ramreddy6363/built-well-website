@@ -1,0 +1,24 @@
+---
+import tower from '@/assets/photos/tower-dusk.jpg';
+import ServiceRow from '@/components/services/ServiceRow.astro';
+import Stages from '@/components/services/Stages.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import Statement from '@/components/ui/Statement.astro';
+import { services } from '@/data/content';
+import Base from '@/layouts/Base.astro';
+---
+
+<Base title="Services, Built Well Construction" description="Civil construction, MEP works, renovation and waterproofing, facilities management and industrial engineering in Tanzania, from one team.">
+  <PageHero photo={tower} alt="A concrete tower going up under a crane at sunset" lines={['Our', 'Services']} note="Five trades, one team, one number to call." atTablet="79% 50%" atMobile="63% 50%" />
+  <section class="wrap section" aria-label="What we do">
+    <Statement label="What we do" text="Most buildings need a builder, an electrician, a plumber and someone to look after it all. You can ring one number instead." />
+  </section>
+  <div class="wrap section rows">{services.map((service, i) => <ServiceRow {service} first={i === 0} />)}</div>
+  <Stages />
+</Base>
+
+<style>
+  .rows { display: grid; gap: 3.5rem; }
+  @media (min-width: 40rem) { .rows { gap: 4.5rem; } }
+  @media (min-width: 70rem) { .rows { gap: 6rem; } }
+</style>

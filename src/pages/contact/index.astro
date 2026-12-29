@@ -1,0 +1,18 @@
+---
+import hands from '@/assets/photos/handshake.jpg';
+import ContactPanel from '@/components/contact/ContactPanel.astro';
+import RequestForm from '@/components/contact/RequestForm.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import Base from '@/layouts/Base.astro';
+---
+
+<Base title="Contact, Built Well Construction" description="Tell us what you need built, fixed or looked after. We ring you to agree a time for a visit. Posta House, Dar es Salaam." invite={false}>
+  <PageHero photo={hands} alt="A builder in an orange vest shakes hands with a client" lines={['Contact', 'Us']} note="Tell us about the job. We will ring you to agree a time." atMobile="54.5% 50%" deep />
+  <section class="wrap request" aria-label="Request a visit"><RequestForm /><ContactPanel /></section>
+</Base>
+
+<style>
+  .request { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; padding-block: var(--section); }
+  @media (min-width: 40rem) { .request { gap: 3.5rem; } }
+  @media (min-width: 70rem) { .request { grid-template-columns: minmax(0, 1fr) 26rem; gap: 4rem; } }
+</style>

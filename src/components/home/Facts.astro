@@ -1,0 +1,63 @@
+---
+import { formats } from '@/data/images';
+import { Picture } from 'astro:assets';
+import crew from '@/assets/photos/crew-close.jpg';
+import Notch from '@/components/ui/Notch.astro';
+import TradeIcon from '@/components/ui/TradeIcon.astro';
+import { services } from '@/data/content';
+---
+
+<div class="facts">
+  <div class="tile years photo" data-photo>
+    <div class="shot"><div class="pic" data-drift><Picture src={crew} alt="Four builders on a rooftop above the city at dusk" formats={formats} widths={[480, 800, crew.width]} sizes="(min-width: 70rem) 61vw, (min-width: 40rem) 100vw, 185vw" loading="lazy" /></div><div class="shade"></div></div>
+    <Notch at="top" /><Notch at="bottom" />
+    <div class="text"><p class="figure"><span data-count="32">32</span> years</p><p class="font-medium">of MEP and civil work behind Natarajan M.V., our founder and director.</p></div>
+  </div>
+  <div class="tile since photo" data-photo data-shine style="--d:.12s">
+    <div class="shot warm"><span class="sheen"></span></div>
+    <Notch at="top" /><Notch at="bottom" />
+    <div class="text"><p class="figure"><span data-count="2021">2021</span></p><p>Building in Dar es Salaam since February of that year.</p></div>
+  </div>
+  <div class="tile trades photo" data-photo style="--d:.24s">
+    <div class="shot mist"></div>
+    <Notch at="top" /><Notch at="bottom" />
+    <div class="icons">{services.map((s, i) => <span style={`--i:${i + 6}`}><TradeIcon trade={s.id} class="h-9 w-9" /></span>)}</div>
+    <div class="text"><p class="figure"><span data-count="5">5</span> trades</p><p>Civil, MEP, renovation, facilities and industrial.</p></div>
+  </div>
+</div>
+
+<style>
+  .facts { display: grid; gap: 1rem; }
+  .tile { position: relative; overflow: hidden; height: 14.375rem; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; }
+  .years { height: 22.5rem; }
+  .trades { color: var(--color-ink); }
+  .shot, .shade { position: absolute; inset: 0; overflow: hidden; }
+  .pic { position: absolute; inset: -6% 0; }
+  .pic :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 74% 50%; }
+  .shade { background: linear-gradient(0deg, #1d120cf2, #1d120c99 32%, #1d120c00 68%); }
+  .warm { background: var(--warm); }
+  .mist { background: var(--color-mist); }
+  .sheen { position: absolute; inset: 0 -40%; background: var(--sheen); translate: calc(var(--mx, 0) * 14%) 0; transition: translate 1.2s var(--out); }
+  .text { position: relative; padding: 1.5rem 1.5rem 2rem; display: grid; gap: 0.5rem; font-size: 1.0625rem; line-height: 1.42; }
+  .figure { font-size: 4rem; line-height: 1; font-weight: 500; letter-spacing: -0.045em; white-space: nowrap; }
+  .icons { position: relative; display: flex; gap: 0.875rem; padding: 2.5rem 1.5rem 0; margin-bottom: auto; }
+  @media (min-width: 40rem) {
+    .facts { grid-template-columns: 1fr 1fr; }
+    .tile { height: 17.5rem; }
+    .years { grid-column: 1 / -1; height: 25rem; }
+    .years .figure { font-size: 5rem; }
+  }
+  @media (min-width: 70rem) {
+    .facts { grid-template-columns: 608fr 312fr 312fr; gap: 1.5rem; }
+    .tile, .years { height: 27.5rem; grid-column: auto; }
+    .text { padding: 1.5rem 2rem 2.25rem; }
+    .figure { font-size: 4.25rem; }
+    .years .figure { font-size: 5.75rem; }
+    .years .text { font-size: 1.1875rem; }
+    .icons { padding: 3.4rem 2rem 0; }
+  }
+  :global(.motion) .photo:not(.in) .text { opacity: 0; translate: 0 1.25rem; }
+  :global(.motion) .photo.in .text { transition: opacity 0.7s calc(var(--d, 0s) + 0.45s), translate 0.9s calc(var(--d, 0s) + 0.45s) var(--out); }
+  :global(.motion) .in .sheen { animation: sweep 1.8s 0.5s var(--out) backwards; }
+  @keyframes sweep { from { translate: -45% 0; } }
+</style>

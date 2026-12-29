@@ -1,19 +1,52 @@
 ---
+import city from '@/assets/photos/city-crew.jpg';
+import civil from '@/assets/photos/civil.jpg';
+import Director from '@/components/about/Director.astro';
+import Values from '@/components/about/Values.astro';
+import WorkWithUs from '@/components/about/WorkWithUs.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import Photo from '@/components/ui/Photo.astro';
+import Statement from '@/components/ui/Statement.astro';
 import Base from '@/layouts/Base.astro';
-import Foreman from '@/components/sections/about/Foreman.astro';
-import Founder from '@/components/sections/about/Founder.astro';
-import Opening from '@/components/sections/about/Opening.astro';
-import Values from '@/components/sections/about/Values.astro';
-import WorkWithUs from '@/components/sections/about/WorkWithUs.astro';
 ---
 
-<Base
-  title="About | Built Well Construction"
-  description="Built Well Construction was started in Dar es Salaam in 2021 by Natarajan M.V, after more than 32 years of mechanical, electrical and civil work."
->
-  <Opening />
-  <Founder />
-  <Foreman />
+<Base title="About, Built Well Construction" description="A Dar es Salaam builder started in February 2021 by Natarajan M.V., after 32 years in MEP, civil work and facilities.">
+  <PageHero photo={city} alt="Four builders on a rooftop above the city, reading a drawing" lines={['About', 'Us']} note="A Dar es Salaam builder, started in February 2021." atTablet="80% 50%" atMobile="74% 50%" />
+  <section class="wrap section" aria-label="Who we are">
+    <Statement label="Who we are" text="We work with owners from the first conversation about a project to the day it closes, and we put craftsmanship, honesty and trust ahead of speed." />
+  </section>
+  <Director />
   <Values />
+  <section class="wrap section">
+    <div class="foreman" data-seen>
+      <div class="words" data-group>
+        <h2>The same foreman, job after job</h2>
+        <blockquote><p>“As it turned out the same foreman, Miss Valentina, ran many of my projects and her on-site guidance helped immeasurably.” <span>Client, mezzanine offices and home extension</span></p></blockquote>
+      </div>
+      <Photo src={civil} alt="A three-storey concrete frame going up, with two builders on the top floor" sizes="(min-width: 70rem) 46vw, (min-width: 40rem) 58vw, 115vw" class="site" at="50% 42%" />
+    </div>
+  </section>
   <WorkWithUs />
 </Base>
+
+<style>
+  .foreman { position: relative; display: grid; gap: 1.25rem; padding-block: 1.75rem; }
+  .foreman::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: var(--color-line); transform-origin: left; }
+  .foreman :global(.site) { height: 13.75rem; }
+  .words { display: grid; gap: 0.875rem; }
+  h2 { font-size: 1.4375rem; line-height: 1.13; font-weight: 500; letter-spacing: -0.025em; }
+  blockquote { color: var(--color-grey); font-size: 1rem; line-height: 1.45; }
+  @media (min-width: 40rem) {
+    .foreman { grid-template-columns: 1fr 21.25rem; gap: 2rem; align-items: center; }
+    .foreman :global(.site) { height: 15rem; }
+    h2 { font-size: 1.625rem; }
+    blockquote { font-size: 1.0625rem; }
+  }
+  @media (min-width: 70rem) {
+    .foreman { grid-template-columns: 30rem 35rem; justify-content: space-between; }
+    .foreman :global(.site) { height: 18.75rem; }
+    h2 { font-size: 2rem; }
+  }
+  :global(.motion) .foreman:not(.in)::before { scale: 0 1; }
+  :global(.motion) .foreman.in::before { transition: scale 1.2s var(--out); }
+</style>

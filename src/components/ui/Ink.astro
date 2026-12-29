@@ -1,16 +1,10 @@
 ---
-/** A quote whose words darken one by one as it scrolls through the screen. */
-interface Props {
-  text: string;
-  class?: string;
-}
+/** A statement whose words fill with ink as you scroll past. */
+interface Props { text: string; class?: string }
 const { text, class: className } = Astro.props;
+const words = text.split(' ');
 ---
 
-<p class:list={['ink', className]} data-ink>
-  {text.split(' ').map((word) => (
-    <Fragment>
-      <span set:text={word} />{' '}
-    </Fragment>
-  ))}
+<p class:list={['lead ink', className]} data-ink style={`--n:${words.length}`}>
+  {words.map((word, i) => <><span class="w" style={`--i:${i}`}>{word}</span>{' '}</>)}
 </p>

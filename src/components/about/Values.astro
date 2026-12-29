@@ -1,0 +1,146 @@
+---
+import { Picture } from 'astro:assets';
+import door from '@/assets/photos/door-frame.jpg';
+import Heading from '@/components/ui/Heading.astro';
+import { valueLine } from '@/data/geometry';
+import { formats } from '@/data/images';
+import symbols from '@/data/symbols.json';
+const stops = [
+  { id: 'trust', lead: 'It starts with', name: 'Trust', art: symbols.Trust, quote: '“Trustworthy, professional, and dedicated to a quality job are the reasons that Built Well would be our first choice in selecting a contractor again.”', by: 'Homeowner' },
+  { id: 'attitude', lead: 'It shows in our', name: 'Attitude', art: symbols.Attitude, quote: '“Natarajan and his crew are professional, personable and helpful.”', by: 'Mr. Amit, kitchen and tile work' },
+  { id: 'commitment', lead: 'It carries on through', name: 'Commitment', art: symbols.Commitment, quote: '“He was prompt in response and always followed the schedule.”', by: 'Mr. Charita, interior designer, Arusha' },
+];
+/* Drawn once here for desktop; the script redraws it to the real width */
+const line = valueLine(1280, 310, 110, true);
+---
+
+<section class="wrap section stack values">
+  <div class="head" data-seen><Heading lines={['Our', 'Values']} /><p class="copy">Four things we hold each other to, and what clients have said about them.</p></div>
+  <div class="path" id="values">
+    <svg id="scale" viewBox={`0 0 1280 ${line.height}`} aria-hidden="true">
+      <defs><mask id="done" maskUnits="userSpaceOnUse" x="-20" y="-20" width="2000" height="1400"><path class="reach" d={line.path} pathLength="1" /></mask></defs>
+      {['ghost', 'full'].map((c) => (
+        <g class={c} mask={c === 'full' ? 'url(#done)' : undefined}>
+          <path class="fine" d={line.fine} /><path class="line" d={line.path} /><path class="tens" d={line.tens} />
+        </g>
+      ))}
+      <g class="marks">{line.marks.map((m) => <text x={m.x} y={m.y}>{m.n}</text>)}</g>
+    </svg>
+    <div class="rider" id="rider" aria-hidden="true"><span>0</span></div>
+    {stops.map((s) => (
+      <article class:list={['stop', s.id]} data-group>
+        <p class="lead-in">{s.lead}</p><h3>{s.name}</h3>
+        <blockquote><p>{s.quote}</p><footer>{s.by}</footer></blockquote>
+      </article>
+    ))}
+    {stops.map((s) => <svg class:list={['symbol', s.id]} viewBox={s.art.viewBox} data-seen aria-hidden="true"><path d={s.art.d} fill-rule="evenodd" /></svg>)}
+    <article class="stop full-stop" data-group><p class="lead-in">And it ends at</p><h3><span data-count="100">100</span>% Responsibility</h3></article>
+  </div>
+  <figure data-photo class="photo proof">
+    <div class="shot"><div class="drift" data-drift><Picture src={door} alt="A builder in a white helmet shows a homeowner a new timber door frame" {formats} widths={[480, 800, 1200, 1600, 2400].filter((w) => w <= door.width)} sizes="(min-width: 40rem) 90vw, 195vw" loading="lazy" /></div><div class="shade"></div></div>
+    <figcaption data-group><p>“I could always depend on Natarajan’s willingness to stand behind his projects.”</p><span>Client, mezzanine offices and home extension</span></figcaption>
+  </figure>
+</section>
+
+<script>
+  import { scroll } from 'motion';
+  import { valueLine } from '@/data/geometry';
+  /* The scale fills from 0 to 100 as you read down it, with a marker riding the end of the line. */
+  const host = document.getElementById('values')!;
+  const svg = document.getElementById('scale')!;
+  const rider = document.getElementById('rider')!;
+  const label = rider.firstElementChild!;
+  const reach = svg.querySelector<SVGPathElement>('.reach')!;
+  const moving = document.documentElement.classList.contains('motion');
+  let W = 0, H = 0, total = 0, p = 0;
+  function place() {
+    reach.style.strokeDashoffset = String(1 - p);
+    const at = reach.getPointAtLength(p * total);
+    rider.style.transform = `translate(${(at.x / W) * host.clientWidth}px, ${(at.y / H) * svg.clientHeight}px)`;
+    label.textContent = String(Math.round(p * 100));
+  }
+  function draw() {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+    const width = Math.round(host.clientWidth / rem);
+    if (width === W) return;
+    W = width;
+    const wide = W >= 1000, tab = W >= 540;
+    const line = valueLine(W, tab ? 310 : 264, wide ? 110 : tab ? 90 : 56, tab);
+    H = line.height;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    reach.setAttribute('d', line.path);
+    for (const [name, d] of [['fine', line.fine], ['line', line.path], ['tens', line.tens]]) svg.querySelectorAll(`.${name}`).forEach((el) => el.setAttribute('d', d));
+    svg.querySelector('.marks')!.innerHTML = line.marks.map((m) => `<text x="${m.x}" y="${m.y}">${m.n}</text>`).join('');
+    total = reach.getTotalLength();
+    if (moving) place();
+  }
+  draw();
+  new ResizeObserver(draw).observe(host);
+  if (moving) scroll((v: number) => { p = v; place(); }, { target: svg as unknown as HTMLElement, offset: ['start 0.72', 'end 0.62'] });
+</script>
+
+<style>
+  .path { position: relative; padding-bottom: 0.4rem; }
+  #scale { display: block; width: 100%; height: 50.5rem; overflow: visible; }
+  #scale path { fill: none; stroke: var(--color-gold); }
+  .line { stroke-width: 2; } .tens { stroke-width: 2; } #scale .fine { stroke-width: 1.2; opacity: 0.55; }
+  .ghost { display: none; opacity: 0.28; }
+  #scale .reach { stroke: #fff; stroke-width: 26; }
+  .marks { font-size: 13px; font-weight: 500; fill: var(--color-grey); text-anchor: middle; }
+  .rider { display: none; position: absolute; left: 0; top: 0; width: 0; height: 0; }
+  .rider::before { content: ''; position: absolute; width: 0.875rem; height: 0.875rem; margin: -0.4375rem; border-radius: 50%; background: var(--color-gold); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--color-gold); }
+  .rider span { position: absolute; bottom: 0.9rem; left: 0; translate: -50% 0; min-width: 2.5rem; text-align: center; padding: 0.15rem 0.5rem; border-radius: 99px; background: var(--color-ink); color: #fff; font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stop { position: absolute; display: grid; gap: 0.125rem; left: 0; }
+  .trust { top: 2.125rem; } .attitude { top: 18.625rem; } .commitment { top: 35.125rem; }
+  .stop.attitude { left: 2rem; }
+  .full-stop { position: relative; margin-top: 1.15rem; }
+  .lead-in { color: var(--color-gold-deep); font-size: 1rem; line-height: 1.32; font-weight: 500; }
+  h3 { font-size: 2.5rem; line-height: 1.075; font-weight: 500; letter-spacing: -0.03em; white-space: nowrap; }
+  blockquote { width: 18.125rem; padding-top: 0.5rem; display: grid; gap: 0.5rem; font-size: 1rem; line-height: 1.44; }
+  .trust blockquote { width: 18.75rem; }
+  footer { font-size: 0.875rem; line-height: 1.43; color: var(--color-grey); }
+  .symbol { position: absolute; width: 3.75rem; height: 3.75rem; right: 2.5rem; overflow: visible; fill: var(--color-gold); }
+  .symbol.attitude { right: 0.25rem; }
+  .photo { position: relative; overflow: hidden; border-radius: 1.75rem; height: 23.75rem; color: #fff; display: flex; align-items: flex-end; margin-top: -0.4rem; }
+  .shot, .shade { position: absolute; inset: 0; overflow: hidden; }
+  .shot { background: var(--color-mist); }
+  .drift { position: absolute; inset: -6% 0; }
+  .drift :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 56% 50%; }
+  .shade { background: linear-gradient(0deg, #1d120cf2, #1d120c99 30%, #1d120c00 65%); }
+  figcaption { position: relative; padding: 1.5rem; max-width: 45.5rem; display: grid; gap: 0.5rem; font-size: 1.0625rem; line-height: 1.35; }
+  figcaption span { font-size: 0.875rem; color: #ffffffd9; }
+  @media (max-width: 22rem) { .trust blockquote, blockquote { width: calc(100vw - 6rem); font-size: 0.9375rem; } }
+  @media (min-width: 40rem) {
+    #scale { height: 59.125rem; }
+    .stop { gap: 0.25rem; }
+    .trust { top: 2.97rem; } .attitude { top: 23.9rem; } .commitment { top: 43.3rem; }
+    .stop.attitude { left: 3.25rem; }
+    .lead-in { font-size: 1.125rem; }
+    h3 { font-size: 3.375rem; }
+    blockquote { width: 19.4rem; padding-top: 0.875rem; font-size: 1.0625rem; line-height: 1.47; }
+    .trust blockquote { width: 19.4rem; }
+    .attitude blockquote { width: 17.5rem; } .commitment blockquote { width: 16.5rem; }
+    .symbol, .symbol.attitude { width: 7.75rem; height: 7.75rem; right: 5.875rem; }
+    .symbol.trust { top: 6.3rem; } .symbol.attitude { top: 25.7rem; } .symbol.commitment { top: 45.06rem; }
+    .full-stop { margin-top: 1.7rem; }
+    .photo { height: 26.25rem; }
+    figcaption { padding: 2.5rem; font-size: 1.5rem; line-height: 1.33; }
+    figcaption span { font-size: 0.9375rem; }
+  }
+  @media (min-width: 70rem) {
+    .trust { top: 2.94rem; } .attitude { top: 23.2rem; } .commitment { top: 42.56rem; }
+    .stop.attitude { left: 4.5rem; }
+    .lead-in { font-size: 1.1875rem; }
+    h3 { font-size: 4.25rem; }
+    blockquote { width: 27.5rem; font-size: 1.1875rem; }
+    .trust blockquote { width: 30rem; } .stop:is(.attitude, .commitment) blockquote { width: 27.5rem; }
+    .symbol, .symbol.attitude { width: 9.375rem; height: 9.375rem; right: 8.125rem; }
+    .symbol.trust { top: 5.5rem; } .symbol.attitude { top: 24.9rem; } .symbol.commitment { top: 44.25rem; }
+    .full-stop { margin-top: 1.9rem; }
+    .photo { height: 35rem; }
+  }
+  :global(.motion) .ghost, :global(.motion) .rider { display: block; }
+  :global(.motion) .reach { stroke-dasharray: 1; }
+  :global(.motion) .symbol:not(.in) { opacity: 0; scale: 0.8; rotate: -8deg; }
+  :global(.motion) .symbol.in { transition: opacity 0.7s 0.25s, scale 0.9s 0.25s var(--out), rotate 0.9s 0.25s var(--out); }
+</style>

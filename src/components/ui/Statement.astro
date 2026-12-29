@@ -1,0 +1,11 @@
+---
+import Ink from './Ink.astro';
+import Dotted from './Dotted.astro';
+interface Props { label: string; text: string }
+const { label, text } = Astro.props;
+---
+
+<div class="grid gap-6 desk:grid-cols-[27.5rem_1fr] desk:gap-8">
+  <Dotted text={label} />
+  <Ink {text} />
+</div>

@@ -8,7 +8,7 @@ export default defineConfig({
   base: process.env.BASE_PATH || '/',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
-  integrations: [sitemap({ filter: (page) => !/\/(design-system|visit\/sent)\//.test(page) })],
+  integrations: [sitemap({ filter: (page) => !page.includes('/contact/sent/') })],
   vite: { plugins: [tailwindcss()] },
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   build: { inlineStylesheets: 'auto' },

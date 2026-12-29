@@ -1,0 +1,132 @@
+---
+import { formats } from '@/data/images';
+import { Picture } from 'astro:assets';
+import city from '@/assets/photos/city-crew.jpg';
+import house from '@/assets/photos/hero-house.jpg';
+import day from '@/assets/photos/house-day.jpg';
+import dusk from '@/assets/photos/house-dusk.jpg';
+import tower from '@/assets/photos/tower-dusk.jpg';
+import Button from '@/components/ui/Button.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Notch from '@/components/ui/Notch.astro';
+import { local } from '@/data/site';
+const slides = [
+  { src: house, alt: 'A timber and glass house lit up at dusk by the sea', at: '84% 50%' },
+  { src: tower, alt: 'A concrete tower going up under a crane at sunset', at: '62% 50%' },
+  { src: dusk, alt: 'A long, low house with a pool under a red evening sky', at: '50% 40%' },
+  { src: city, alt: 'Four builders on a rooftop above the city, reading a drawing', at: '72% 50%' },
+  { src: day, alt: 'A stone and timber house among palms in the daytime', at: '50% 50%' },
+];
+---
+
+<section class="hero" id="hero" aria-label="Built Well">
+  <div class="slides" id="slides">
+    {slides.map((s, i) => (
+      <div class:list={['slide', i === 0 && 'on']} style={`--at:${s.at}`} aria-hidden={i ? 'true' : undefined}>
+        <Picture src={s.src} alt={s.alt} formats={formats} widths={[640, 960, 1376, 1920, 2400].filter((w) => w <= s.src.width)}
+          sizes="(max-aspect-ratio: 16/9) 180vh, 100vw" quality={74} loading={i ? 'lazy' : 'eager'} fetchpriority={i ? 'low' : 'high'} />
+      </div>
+    ))}
+  </div>
+  <div class="shade"></div>
+  <div class="wrap words">
+    <p class="promise">You envision the possibility;<br />we create the reality.</p>
+    <Heading as="h1" size="display" lines={['Built', 'Well']} class="hero-name" />
+    <div class="go"><Button href={local('/contact/')} tone="photo">Contact us</Button></div>
+    <div class="range"><p class="kinds">Civil, MEP and industrial</p><p>Homes, offices and factories, run from Posta House in Dar es Salaam.</p></div>
+  </div>
+  <Notch at="bottom" kind="page" class="foot-notch" />
+  <div class="dots" id="dots" role="group" aria-label="Photos">
+    {slides.map((s, i) => <button type="button" aria-label={i ? `Photo ${i + 1}: ${s.alt}` : 'Pause the photos'} aria-current={i === 0 ? 'true' : undefined}><i><b></b></i></button>)}
+  </div>
+</section>
+
+<script>
+  /* Photos change like floors going up. Tapping the lit dot pauses them; so does leaving the view. */
+  const slides = [...document.querySelectorAll<HTMLElement>('#slides .slide')];
+  const dots = [...document.querySelectorAll<HTMLButtonElement>('#dots button')];
+  const hero = document.getElementById('hero')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const labels = slides.map((s, i) => `Photo ${i + 1}: ${s.querySelector('img')!.alt}`);
+  let now = 0, paused = still, seen = true, timer = 0;
+
+  async function show(next: number) {
+    if (next === now) return;
+    const from = slides[now], to = slides[next];
+    now = next;
+    const img = to.querySelector('img')!;
+    img.loading = 'eager';
+    await img.decode().catch(() => {});
+    if (slides[now] !== to) return;
+    for (const s of slides) s.classList.toggle('was', s === from);
+    from.classList.remove('on');
+    to.classList.add('on');
+    slides.forEach((s) => (s === to ? s.removeAttribute('aria-hidden') : s.setAttribute('aria-hidden', 'true')));
+    mark();
+  }
+  function mark() {
+    dots.forEach((d, i) => {
+      if (i === now) d.setAttribute('aria-current', 'true');
+      else d.removeAttribute('aria-current');
+      d.setAttribute('aria-label', i === now ? (paused ? 'Play the photos' : 'Pause the photos') : labels[i]);
+    });
+    hero.classList.toggle('paused', paused || !seen);
+    clearTimeout(timer);
+    if (!paused && seen) timer = window.setTimeout(() => show((now + 1) % slides.length), 6500);
+  }
+  dots.forEach((d, i) => d.addEventListener('click', () => {
+    if (i === now) { paused = !paused; mark(); } else show(i);
+  }));
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting && !document.hidden; mark(); }).observe(hero);
+  document.addEventListener('visibilitychange', () => { seen = !document.hidden; mark(); });
+  mark();
+</script>
+
+<style>
+  .hero { position: relative; height: max(36rem, 100svh); overflow: hidden; background: var(--color-ink); color: #fff; }
+  .slides, .slide, .shade { position: absolute; inset: 0; }
+  .slide { visibility: hidden; }
+  .slide.was { visibility: visible; }
+  .slide.on { visibility: visible; z-index: 1; }
+  .slide :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: var(--at); }
+  .shade { z-index: 2; background: linear-gradient(0deg, #1d120cf2, #1d120cb3 40%, #1d120c1a 68%, #1d120c59); }
+  .words { position: relative; z-index: 3; height: 100%; display: flex; flex-direction: column; align-items: flex-start; padding: 6.5rem 0 6.1rem; }
+  .promise { font-size: 1.0625rem; line-height: 1.45; font-weight: 600; margin-bottom: auto; }
+  .go { margin-top: 1.5rem; }
+  .range { display: none; }
+  .foot-notch { --notch-h: 2.5rem; z-index: 4; }
+  .dots { position: absolute; z-index: 5; bottom: 0; left: 50%; translate: -50% 0; display: flex; }
+  .dots button { display: grid; place-items: center; height: 2.4rem; padding-inline: 4px; }
+  .dots i { display: block; overflow: hidden; width: 8px; height: 8px; border-radius: 4px; background: var(--color-line); transition: width 0.5s var(--out); }
+  .dots b { display: block; height: 100%; border-radius: 4px; background: var(--color-ink); scale: 0 1; transform-origin: left; }
+  .dots [aria-current] i { width: 28px; }
+  .dots [aria-current] b { scale: 1; }
+  @media (min-width: 40rem) {
+    .hero { height: max(40rem, 100svh); }
+    .promise { font-size: 1.25rem; }
+    .words { display: grid; grid-template: 1fr auto / auto 1fr auto; align-items: end; padding: 8.25rem 0 8.4rem; column-gap: 2.3rem; }
+    .promise { grid-column: 1 / -1; align-self: start; margin: 0; }
+    .go { margin: 0 0 0.5rem; }
+    .range { display: grid; gap: 0.5rem; width: 15.6rem; font-size: 1rem; line-height: 1.45; }
+    .kinds { font-size: 1.875rem; line-height: 1.07; font-weight: 600; letter-spacing: -0.027em; }
+    .foot-notch { --notch-h: 3.25rem; }
+    .dots { bottom: 0.4rem; }
+  }
+  @media (min-width: 70rem) {
+    .hero { height: max(34rem, 100svh); }
+    .slide { --at: 50% 50% !important; }
+    .shade { background: linear-gradient(0deg, #1d120cd9, #1d120c33 55%, #1d120c59); }
+    .words { padding: clamp(8rem, 26svh, 13.75rem) 0 7rem; column-gap: 5.2rem; }
+    .range { width: 18.1rem; margin-bottom: 0.7rem; }
+    .go { margin-bottom: 1.45rem; }
+  }
+  :global(.motion) .slide.on { animation: skyline 1.3s backwards; }
+  :global(.motion) .slide.on :global(img) { animation: ken 9s var(--out) backwards; }
+  :global(.motion) .promise, :global(.motion) .range, :global(.motion) .go { animation: fade-up 0.9s 0.75s var(--out) backwards; }
+  :global(.motion) .foot-notch { animation: open-y 0.8s 0.7s var(--out) backwards; }
+  :global(.motion) .dots { animation: fade-up 0.6s 1.2s var(--out) backwards; }
+  :global(.motion) .dots [aria-current] b { animation: fill 6.5s linear backwards; }
+  .paused .dots b, :global(.motion) .paused .dots [aria-current] b { animation-play-state: paused; }
+  @keyframes ken { from { scale: 1.14; } }
+  @keyframes fill { from { scale: 0 1; } }
+</style>

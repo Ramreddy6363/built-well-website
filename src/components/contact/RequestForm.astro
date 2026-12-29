@@ -1,0 +1,150 @@
+---
+import Button from '@/components/ui/Button.astro';
+import TradeIcon from '@/components/ui/TradeIcon.astro';
+import { services } from '@/data/content';
+import { local, site } from '@/data/site';
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || '';
+---
+
+<form id="request" novalidate method="post" action={endpoint || `mailto:${site.emails[0]}`} data-endpoint={endpoint} data-mail={site.emails[0]} data-sent={local('/contact/sent/')}>
+  <fieldset data-group>
+    <legend>What do you need?</legend>
+    <div class="tiles">
+      {services.map((s) => (
+        <label class="tile">
+          <input type="radio" name="service" value={s.short} data-id={s.id} />
+          <span class="face">
+            <TradeIcon trade={s.id} class="h-9 w-9" />
+            <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" /><path d="m7.5 12.3 3 3 6-6.3" pathLength="1" /></svg>
+            <span>{s.short}</span>
+          </span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <fieldset data-group>
+    <legend>Where is it, and what should change?</legend>
+    <div class="field"><label for="place">Where is the job?</label><input id="place" name="place" required autocomplete="address-level2" placeholder="Area and city" data-error="Tell us the area and city" /></div>
+    <div class="field"><label for="job">Tell us about it</label><textarea id="job" name="job" placeholder="What is there now, and what you want instead"></textarea></div>
+  </fieldset>
+  <fieldset data-group>
+    <legend>How do we reach you?</legend>
+    <div class="two">
+      <div class="field"><label for="name">Your name</label><input id="name" name="name" required autocomplete="name" placeholder="First and last name" data-error="Tell us your name" /></div>
+      <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="+255" pattern="[0-9+\s\(\)\-]{'{9,20}'}" data-error="Give a phone number we can ring" /></div>
+    </div>
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="So we can send the quote" data-error="Check this email address" /></div>
+  </fieldset>
+  <p class="trap" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></p>
+  <div class="send">
+    <Button type="submit" tone="gold" id="send">Send the request</Button>
+    <p>We only use your details to answer you.</p>
+  </div>
+  <p class="status" id="status" role="status"></p>
+</form>
+
+<script>
+  type Field = HTMLInputElement | HTMLTextAreaElement;
+  const form = document.getElementById('request') as HTMLFormElement;
+  const status = document.getElementById('status')!;
+  const send = document.getElementById('send') as HTMLButtonElement;
+  const sendLabel = send.querySelector('.label')!;
+  const fields = [...form.querySelectorAll<Field>('.field input, .field textarea')];
+
+  /* Links from the Services page arrive with a trade already chosen */
+  const wanted = new URLSearchParams(location.search).get('service');
+  const tile = [...form.querySelectorAll<HTMLInputElement>('[name=service]')].find((r) => r.dataset.id === wanted);
+  if (tile) tile.checked = true;
+
+  function check(field: Field) {
+    const ok = field.checkValidity() && !(field.required && !field.value.trim());
+    const box = field.closest('.field')!;
+    let hint = box.querySelector<HTMLElement>('.hint');
+    if (ok) { hint?.remove(); field.removeAttribute('aria-invalid'); field.removeAttribute('aria-describedby'); return true; }
+    if (!hint) { hint = document.createElement('p'); hint.className = 'hint'; hint.id = `${field.id}-hint`; box.append(hint); }
+    hint.textContent = field.dataset.error!;
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-describedby', hint.id);
+    return false;
+  }
+  fields.forEach((f) => {
+    f.addEventListener('blur', () => f.value && check(f));
+    f.addEventListener('input', () => f.hasAttribute('aria-invalid') && check(f));
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    status.textContent = '';
+    const bad = fields.filter((f) => !check(f));
+    if (bad.length) { bad[0].focus(); return; }
+    const data = new FormData(form);
+    const get = (k: string) => String(data.get(k) ?? '').trim();
+    if (get('website')) return;
+    data.delete('website');
+    const request = Object.fromEntries(['service', 'place', 'job', 'name', 'phone', 'email'].map((k) => [k, get(k)]));
+
+    /* No form service set up yet: hand over a ready-written email, and say plainly that it still has to be sent */
+    if (!form.dataset.endpoint) {
+      const lines = [`Service: ${request.service || 'Not sure yet'}`, `Place: ${request.place}`, `About the job: ${request.job || '-'}`, '', `Name: ${request.name}`, `Phone: ${request.phone}`, `Email: ${request.email || '-'}`];
+      location.href = `mailto:${form.dataset.mail}?subject=${encodeURIComponent(`Request from ${request.name}`)}&body=${encodeURIComponent(lines.join('\n'))}`;
+      status.textContent = `Your email app should now show the request, ready to go. Press send there. If nothing opened, write to ${form.dataset.mail}.`;
+      return;
+    }
+    send.disabled = true;
+    sendLabel.textContent = 'Sending';
+    try {
+      const reply = await fetch(form.dataset.endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
+      if (!reply.ok) throw new Error(String(reply.status));
+      try { sessionStorage.setItem('request', JSON.stringify(request)); } catch { /* private mode: the next page shows its general words */ }
+      location.href = form.dataset.sent!;
+    } catch {
+      status.textContent = 'That did not go through. Your words are still here: try again, or ring us.';
+      send.disabled = false;
+      sendLabel.textContent = 'Send the request';
+    }
+  });
+</script>
+
+<style>
+  form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem; }
+  fieldset { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.125rem; min-width: 0; }
+  legend { font-size: 1.5rem; line-height: 1.2; font-weight: 500; letter-spacing: -0.024em; margin-bottom: 1.125rem; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .tile { position: relative; cursor: pointer; }
+  .tile:last-child { grid-column: 1 / -1; }
+  .tile input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .face { position: relative; display: flex; flex-direction: column; justify-content: space-between; height: 7.75rem; padding: 1rem; border-radius: 1.125rem; background: var(--color-mist); box-shadow: inset 0 0 0 1px var(--color-line); font-size: 0.9375rem; line-height: 1.27; font-weight: 600; transition: background 0.35s, box-shadow 0.35s, translate 0.5s var(--out); }
+  .tick { position: absolute; top: 1rem; right: 1rem; width: 1.5rem; height: 1.5rem; scale: 0; transition: scale 0.45s cubic-bezier(0.34, 1.5, 0.64, 1); }
+  .tick circle { fill: var(--color-gold-deep); }
+  .tick path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.35s 0.15s; }
+  input:checked + .face { background: #fbf1da; box-shadow: inset 0 0 0 2px var(--color-gold-deep); }
+  input:checked + .face .tick { scale: 1; }
+  input:checked + .face .tick path { stroke-dashoffset: 0; }
+  input:focus-visible + .face { outline: 3px solid var(--color-gold); outline-offset: 3px; }
+  @media (hover: hover) { .tile:hover .face { translate: 0 -3px; } }
+  .two { display: grid; gap: 1.125rem; }
+  .field { display: grid; gap: 0.5rem; align-content: start; }
+  .field label { font-size: 0.875rem; line-height: 1.43; font-weight: 600; }
+  .field input, .field textarea { width: 100%; height: 3.5rem; padding: 0 1.125rem; border-radius: 0.875rem; background: var(--color-mist); box-shadow: inset 0 0 0 1px var(--color-line); font-size: max(1.0625rem, 16px); outline: none; transition: background 0.3s, box-shadow 0.3s; }
+  .field textarea { height: 8.25rem; padding-block: 0.95rem; line-height: 1.47; resize: vertical; }
+  .field ::placeholder { color: var(--color-grey); opacity: 1; }
+  .field :is(input, textarea):focus { background: #fff; box-shadow: inset 0 0 0 2px var(--color-gold-deep); }
+  .field [aria-invalid] { background: #fff; box-shadow: inset 0 0 0 2px var(--color-error); }
+  .field :global(.hint) { color: var(--color-error); font-size: 0.875rem; font-weight: 500; animation: fade-up 0.35s var(--out); }
+  .trap { position: absolute; left: -9999px; }
+  .send { display: grid; gap: 0.875rem; justify-items: start; }
+  .send p { font-size: 0.875rem; color: var(--color-grey); }
+  .status:empty { position: absolute; }
+  .status:not(:empty) { margin-top: -1.5rem; padding: 1rem 1.125rem; border-radius: 0.875rem; background: #fbf1da; font-weight: 500; }
+  @media (min-width: 40rem) {
+    form { gap: 3.5rem; }
+    fieldset { gap: 1.5rem; }
+    legend { font-size: 1.75rem; margin-bottom: 1.5rem; }
+    .tiles { grid-template-columns: repeat(5, 1fr); }
+    .tile:last-child { grid-column: auto; }
+    .face { height: 9.25rem; }
+    .two { grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .send { display: flex; align-items: center; gap: 1.25rem; }
+  }
+  @media (min-width: 70rem) { legend { font-size: 1.875rem; } }
+</style>
